@@ -6,7 +6,7 @@
   // 1. CONSTANTS & VIEWPORT
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
-  let ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d', { alpha: false });
   let VW = 960;
   let VH = 540;
   let TILE = 40;
@@ -4456,13 +4456,8 @@
       renderOverworldMap._bgCanvas = bgCanvas;
       renderOverworldMap._bgKey = cacheKey;
     }
-    const msx = Math.max(0, Math.floor(mapState.camX));
-    const msy = Math.max(0, Math.floor(mapState.camY));
-    const msw = Math.min(MAP_W - msx, VW + 2);
-    const msh = Math.min(MAP_H - msy, VH + 2);
-    if (msw > 0 && msh > 0) {
-      ctx.drawImage(renderOverworldMap._bgCanvas, msx, msy, msw, msh, msx, msy, msw, msh);
-    }
+    // Blit full cached island canvas directly under the active camera transform (avoids 1px sub-pixel seam flicker)
+    ctx.drawImage(renderOverworldMap._bgCanvas, 0, 0);
 
     // Draw Level Nodes
     for (const node of mapState.nodes) {

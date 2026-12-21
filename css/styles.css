@@ -48,6 +48,8 @@ canvas {
   border-radius: 10px;
   background: #8fd3ff;
   image-rendering: auto;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* Overlay Screens */
@@ -525,11 +527,16 @@ body.pseudo-fullscreen #game-wrap {
   transform: translateY(2px);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px), (pointer: coarse) {
   canvas {
     border-radius: 0;
+    box-shadow: none;
     max-height: 100vh;
+    max-height: 100dvh;
   }
+}
+
+@media (max-width: 700px) {
   .card {
     padding: 18px 16px;
   }
