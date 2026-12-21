@@ -1976,51 +1976,56 @@
     const r0 = Math.max(0, Math.floor(cam.y / TILE) - 1);
     const r1 = Math.min(level.rows - 1, Math.ceil((cam.y + VH) / TILE) + 1);
 
-    // Solid Terrain Tiles (pre-rendered offscreen canvas blitted in a single drawImage!)
-    if (!level._terrainCanvas) {
-      const tc = document.createElement('canvas');
-      tc.width = level.width;
-      tc.height = level.height;
-      const tctx = tc.getContext('2d');
-      for (let r = 0; r < level.rows; r++) {
-        for (let c = 0; c < level.cols; c++) {
-          if (level.grid[r][c] !== 1) continue;
-          const x = c * TILE;
-          const y = r * TILE;
-          const exposedTop = r === 0 || level.grid[r - 1][c] === 0;
-          tctx.fillStyle = (c + r) % 2 === 0 ? t.groundBody : t.groundDark;
-          tctx.fillRect(x, y, TILE, TILE);
-          tctx.fillStyle = t.groundSpeck;
-          tctx.fillRect(x + 6, y + 10, 6, 5);
-          tctx.fillRect(x + 24, y + 22, 8, 6);
-          if (t.id === 'rooftop') {
-            tctx.strokeStyle = 'rgba(0,0,0,0.22)';
-            tctx.lineWidth = 2;
-            tctx.strokeRect(x, y, TILE, TILE / 2);
-            tctx.strokeRect(x, y + TILE / 2, TILE, TILE / 2);
-          }
-          if (exposedTop) {
-            tctx.fillStyle = t.groundTop;
-            tctx.fillRect(x, y, TILE, 12);
-            tctx.fillStyle = t.groundTopHi;
-            tctx.fillRect(x, y, TILE, 4);
-            tctx.fillStyle = t.groundTop;
-            for (let g = 0; g < 4; g++) {
-              tctx.beginPath();
-              tctx.arc(x + 5 + g * 10, y + 11, 5.5, 0, Math.PI);
-              tctx.fill();
+    // Solid Terrain Tiles (chunked into <=1024px strips so mobile GPUs never exceed 4096px texture limits!)
+    const CHUNK_W = 1024;
+    if (!level._terrainChunks) {
+      level._terrainChunks = [];
+      for (let cx0 = 0; cx0 < level.width; cx0 += CHUNK_W) {
+        const cw = Math.min(CHUNK_W, level.width - cx0);
+        const cc = document.createElement('canvas');
+        cc.width = cw;
+        cc.height = level.height;
+        const tctx = cc.getContext('2d');
+        const colStart = Math.floor(cx0 / TILE);
+        const colEnd = Math.min(level.cols - 1, Math.ceil((cx0 + cw) / TILE));
+        for (let r = 0; r < level.rows; r++) {
+          for (let c = colStart; c <= colEnd; c++) {
+            if (level.grid[r][c] !== 1) continue;
+            const x = c * TILE - cx0;
+            const y = r * TILE;
+            const exposedTop = r === 0 || level.grid[r - 1][c] === 0;
+            tctx.fillStyle = (c + r) % 2 === 0 ? t.groundBody : t.groundDark;
+            tctx.fillRect(x, y, TILE, TILE);
+            tctx.fillStyle = t.groundSpeck;
+            tctx.fillRect(x + 6, y + 10, 6, 5);
+            tctx.fillRect(x + 24, y + 22, 8, 6);
+            if (t.id === 'rooftop') {
+              tctx.strokeStyle = 'rgba(0,0,0,0.22)';
+              tctx.lineWidth = 2;
+              tctx.strokeRect(x, y, TILE, TILE / 2);
+              tctx.strokeRect(x, y + TILE / 2, TILE, TILE / 2);
+            }
+            if (exposedTop) {
+              tctx.fillStyle = t.groundTop;
+              tctx.fillRect(x, y, TILE, 12);
+              tctx.fillStyle = t.groundTopHi;
+              tctx.fillRect(x, y, TILE, 4);
+              tctx.fillStyle = t.groundTop;
+              for (let g = 0; g < 4; g++) {
+                tctx.beginPath();
+                tctx.arc(x + 5 + g * 10, y + 11, 5.5, 0, Math.PI);
+                tctx.fill();
+              }
             }
           }
         }
+        level._terrainChunks.push({ canvas: cc, x: cx0, w: cw });
       }
-      level._terrainCanvas = tc;
     }
-    const sx0 = Math.max(0, c0 * TILE);
-    const sy0 = Math.max(0, r0 * TILE);
-    const sw = Math.min(level.width - sx0, (c1 - c0 + 1) * TILE);
-    const sh = Math.min(level.height - sy0, (r1 - r0 + 1) * TILE);
-    if (sw > 0 && sh > 0) {
-      ctx.drawImage(level._terrainCanvas, sx0, sy0, sw, sh, sx0, sy0, sw, sh);
+    const visRight = cam.x + VW + 40;
+    for (const ch of level._terrainChunks) {
+      if (ch.x + ch.w < cam.x - 40 || ch.x > visRight) continue;
+      ctx.drawImage(ch.canvas, ch.x, 0);
     }
 
     // One-Way Platforms (branches / deck rails / clotheslines)
