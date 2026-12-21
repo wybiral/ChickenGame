@@ -345,10 +345,9 @@
 
   const touchButtonMap = [
     { id: 'touch-special', key: 'special' },
-    { id: 'touch-run', key: 'run' },
     { id: 'touch-jump', key: 'jump' }
   ];
-  const prevTouchState = { special: false, run: false, jump: false };
+  const prevTouchState = { special: false, jump: false };
 
   function setStickOutput(dx, dy, maxR) {
     const dist = Math.hypot(dx, dy);
@@ -361,18 +360,25 @@
     }
     const nx = maxR > 0 ? kx / maxR : 0;
     const ny = maxR > 0 ? ky / maxR : 0;
-    const deadX = 0.28;
+    const deadX = 0.20;
+    const runX = 0.55;
     const deadY = 0.38;
 
     const l = nx < -deadX;
     const r = nx > deadX;
     const u = ny < -deadY;
     const d = ny > deadY;
+    const isRunning = (l || r) && Math.abs(nx) > runX;
 
     keys.left = l;
     keys.right = r;
     keys.up = u;
     keys.down = d;
+    keys.run = isRunning;
+
+    if (touchStickEl) {
+      touchStickEl.classList.toggle('running', isRunning && state === 'playing');
+    }
 
     // One-step node walking when sliding thumb on the World Map
     if (state === 'map') {
@@ -389,12 +395,16 @@
   function resetStick() {
     stickTouchId = null;
     stickMapDir = 0;
-    if (touchStickEl) touchStickEl.classList.remove('active');
+    if (touchStickEl) {
+      touchStickEl.classList.remove('active');
+      touchStickEl.classList.remove('running');
+    }
     if (touchKnobEl) touchKnobEl.style.transform = 'translate(0px, 0px)';
     keys.left = false;
     keys.right = false;
     keys.up = false;
     keys.down = false;
+    keys.run = false;
   }
 
   function applyTouchState(activeSet) {
@@ -404,9 +414,7 @@
       const was = prevTouchState[item.key];
       if (el) el.classList.toggle('pressed', isNow);
 
-      if (item.key === 'run') {
-        keys.run = isNow;
-      } else if (item.key === 'special') {
+      if (item.key === 'special') {
         if (isNow && !was && state === 'playing') keys.crowJustPressed = true;
       } else if (item.key === 'jump') {
         if (isNow && !was) {
@@ -4674,6 +4682,7 @@
     if (touchControlsEl) {
       const showTouch = isTouchDevice && (state === 'playing' || state === 'map');
       touchControlsEl.classList.toggle('visible', showTouch);
+      if (!showTouch && stickTouchId !== null) resetStick();
       const specBtn = document.getElementById('touch-special');
       if (specBtn && showTouch) {
         const ch = getActiveChicken();
