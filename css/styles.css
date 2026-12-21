@@ -408,6 +408,20 @@ button.btn.slate {
   display: flex;
   gap: 10px;
   pointer-events: auto;
+  align-items: flex-end;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 3px;
+  pointer-events: auto;
+}
+
+.dpad-center {
+  border-radius: 8px;
+  background: rgba(255, 248, 231, 0.35);
 }
 
 .touch-btn {
@@ -415,12 +429,39 @@ button.btn.slate {
   height: 58px;
   border-radius: 50%;
   border: 3px solid #2f1b0f;
-  background: rgba(255, 248, 231, 0.68);
+  background: rgba(255, 248, 231, 0.72);
   color: #2f1b0f;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 900;
   box-shadow: 0 4px 0 rgba(47, 27, 15, 0.6);
   touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.touch-btn.dpad {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+
+.touch-btn.special {
+  background: rgba(116, 192, 252, 0.82);
+  margin-bottom: 24px;
+}
+
+.touch-btn.run {
+  background: rgba(255, 224, 102, 0.82);
+}
+
+.touch-btn.jump {
+  width: 64px;
+  height: 64px;
+  background: rgba(242, 92, 84, 0.88);
+  color: #fff;
+  font-size: 1.35rem;
 }
 
 .touch-btn.pressed {

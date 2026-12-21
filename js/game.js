@@ -329,10 +329,14 @@
 
   window.addEventListener('keyup', (e) => setKey(e.code, false));
 
-  // Touch device detection
-  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    document.getElementById('touch-controls').classList.add('visible');
-  }
+  // Mobile / Touch device detection (shows onscreen controls automatically during gameplay & map)
+  const isTouchDevice = Boolean(
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0 ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+  );
+  const touchControlsEl = document.getElementById('touch-controls');
+
   function bindTouch(id, onDown, onUp) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -351,10 +355,28 @@
     el.addEventListener('pointercancel', end);
     el.addEventListener('pointerleave', end);
   }
-  bindTouch('touch-left', () => keys.left = true, () => keys.left = false);
-  bindTouch('touch-right', () => keys.right = true, () => keys.right = false);
+  bindTouch('touch-left', () => {
+    if (state === 'map') { walkToMapNode(mapState.currentNode - 1); return; }
+    keys.left = true;
+  }, () => keys.left = false);
+  bindTouch('touch-right', () => {
+    if (state === 'map') { walkToMapNode(mapState.currentNode + 1); return; }
+    keys.right = true;
+  }, () => keys.right = false);
+  bindTouch('touch-up', () => {
+    if (state === 'map') { walkToMapNode(mapState.currentNode + 1); return; }
+    keys.up = true;
+  }, () => keys.up = false);
+  bindTouch('touch-down', () => {
+    if (state === 'map') { walkToMapNode(mapState.currentNode - 1); return; }
+    keys.down = true;
+  }, () => keys.down = false);
+  bindTouch('touch-special', () => {
+    if (state === 'playing') keys.crowJustPressed = true;
+  }, () => {});
   bindTouch('touch-run', () => keys.run = true, () => keys.run = false);
   bindTouch('touch-jump', () => {
+    if (state === 'map') { enterSelectedMapLevel(); return; }
     if (!keys.jump) keys.jumpJustPressed = true;
     keys.jump = true;
   }, () => keys.jump = false);
@@ -4522,6 +4544,16 @@
     const restartBtn = document.getElementById('btn-restart');
     if (pauseBtn) pauseBtn.style.display = inLevel ? 'flex' : 'none';
     if (restartBtn) restartBtn.style.display = inLevel ? 'flex' : 'none';
+    if (touchControlsEl) {
+      const showTouch = isTouchDevice && (state === 'playing' || state === 'map');
+      touchControlsEl.classList.toggle('visible', showTouch);
+      const specBtn = document.getElementById('touch-special');
+      if (specBtn && showTouch) {
+        const ch = getActiveChicken();
+        const hasActiveSpecial = state === 'playing' && ch && (ch.hasOuuuh || ch.hasCrow);
+        specBtn.style.display = hasActiveSpecial ? 'flex' : 'none';
+      }
+    }
   }
 
   function setOverlay(activeId) {
@@ -4654,6 +4686,33 @@
     state = 'title';
     setOverlay('overlay-title');
   });
+
+  // Fullscreen toggle (next to Pause)
+  const fsBtn = document.getElementById('btn-fullscreen');
+  function getFsElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function updateFullscreenIcon() {
+    if (!fsBtn) return;
+    const isFs = Boolean(getFsElement());
+    fsBtn.textContent = isFs ? '🗗' : '⛶';
+    fsBtn.title = isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen';
+  }
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      sfx.unlock();
+      if (getFsElement()) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      }
+    });
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+  }
 
   document.getElementById('btn-mute').addEventListener('click', () => {
     sfx.unlock();

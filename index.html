@@ -13,6 +13,7 @@
     <div id="hud-controls">
       <div class="icon-btn" id="pad-indicator" title="USB Controller Connected" style="display:none;width:auto;padding:0 9px;font-size:0.8rem;gap:4px;cursor:default;">🎮</div>
       <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)">🔊</button>
+      <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
       <button class="icon-btn" id="btn-pause" title="Pause (P)" style="display:none;">⏸</button>
       <button class="icon-btn" id="btn-restart" title="Restart Level (R)" style="display:none;">↺</button>
     </div>
@@ -131,15 +132,23 @@
       </div>
     </div>
 
-    <!-- Touch Controls -->
+    <!-- Touch Controls (Mobile / Touch Devices) -->
     <div id="touch-controls">
-      <div class="touch-group">
-        <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
-        <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+      <div class="touch-dpad">
+        <div></div>
+        <button class="touch-btn dpad" id="touch-up" aria-label="Up">▲</button>
+        <div></div>
+        <button class="touch-btn dpad" id="touch-left" aria-label="Left">◀</button>
+        <div class="dpad-center"></div>
+        <button class="touch-btn dpad" id="touch-right" aria-label="Right">▶</button>
+        <div></div>
+        <button class="touch-btn dpad" id="touch-down" aria-label="Down">▼</button>
+        <div></div>
       </div>
-      <div class="touch-group">
-        <button class="touch-btn" id="touch-run" aria-label="Dash">⚡</button>
-        <button class="touch-btn" id="touch-jump" aria-label="Jump">▲</button>
+      <div class="touch-group touch-actions">
+        <button class="touch-btn special" id="touch-special" aria-label="Special Ability">★</button>
+        <button class="touch-btn run" id="touch-run" aria-label="Dash">⚡</button>
+        <button class="touch-btn jump" id="touch-jump" aria-label="Jump">A</button>
       </div>
     </div>
   </div>
