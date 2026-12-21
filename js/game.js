@@ -337,49 +337,194 @@
   );
   const touchControlsEl = document.getElementById('touch-controls');
 
-  function bindTouch(id, onDown, onUp) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('pointerdown', (e) => {
+  // True multi-touch handler: independent circular thumbstick + simultaneous action buttons!
+  const touchStickEl = document.getElementById('touch-stick');
+  const touchKnobEl = document.getElementById('touch-stick-knob');
+  let stickTouchId = null;
+  let stickMapDir = 0;
+
+  const touchButtonMap = [
+    { id: 'touch-special', key: 'special' },
+    { id: 'touch-run', key: 'run' },
+    { id: 'touch-jump', key: 'jump' }
+  ];
+  const prevTouchState = { special: false, run: false, jump: false };
+
+  function setStickOutput(dx, dy, maxR) {
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, maxR);
+    const ang = dist > 0 ? Math.atan2(dy, dx) : 0;
+    const kx = dist > 0 ? Math.cos(ang) * clamped : 0;
+    const ky = dist > 0 ? Math.sin(ang) * clamped : 0;
+    if (touchKnobEl) {
+      touchKnobEl.style.transform = `translate(${kx}px, ${ky}px)`;
+    }
+    const nx = maxR > 0 ? kx / maxR : 0;
+    const ny = maxR > 0 ? ky / maxR : 0;
+    const deadX = 0.28;
+    const deadY = 0.38;
+
+    const l = nx < -deadX;
+    const r = nx > deadX;
+    const u = ny < -deadY;
+    const d = ny > deadY;
+
+    keys.left = l;
+    keys.right = r;
+    keys.up = u;
+    keys.down = d;
+
+    // One-step node walking when sliding thumb on the World Map
+    if (state === 'map') {
+      const mDir = (r || u) ? 1 : (l || d) ? -1 : 0;
+      if (mDir !== 0 && mDir !== stickMapDir) {
+        walkToMapNode(mapState.currentNode + mDir);
+      }
+      stickMapDir = mDir;
+    } else {
+      stickMapDir = 0;
+    }
+  }
+
+  function resetStick() {
+    stickTouchId = null;
+    stickMapDir = 0;
+    if (touchStickEl) touchStickEl.classList.remove('active');
+    if (touchKnobEl) touchKnobEl.style.transform = 'translate(0px, 0px)';
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
+  }
+
+  function applyTouchState(activeSet) {
+    for (const item of touchButtonMap) {
+      const el = document.getElementById(item.id);
+      const isNow = activeSet.has(item.key);
+      const was = prevTouchState[item.key];
+      if (el) el.classList.toggle('pressed', isNow);
+
+      if (item.key === 'run') {
+        keys.run = isNow;
+      } else if (item.key === 'special') {
+        if (isNow && !was && state === 'playing') keys.crowJustPressed = true;
+      } else if (item.key === 'jump') {
+        if (isNow && !was) {
+          if (state === 'map') enterSelectedMapLevel();
+          else keys.jumpJustPressed = true;
+        }
+        keys.jump = isNow;
+      }
+      prevTouchState[item.key] = isNow;
+    }
+  }
+
+  function handleTouchEvent(e) {
+    if (!touchControlsEl || !touchControlsEl.classList.contains('visible')) return;
+    const activeSet = new Set();
+    let hitAnyControl = false;
+    let stickStillDown = false;
+    const padPx = 10;
+
+    // 1. Update virtual circular thumbstick (tracks its own finger ID!)
+    if (touchStickEl) {
+      const sr = touchStickEl.getBoundingClientRect();
+      const scx = sr.left + sr.width / 2;
+      const scy = sr.top + sr.height / 2;
+      const maxR = Math.max(24, sr.width * 0.34);
+
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        if (stickTouchId !== null && t.identifier === stickTouchId) {
+          stickStillDown = true;
+          hitAnyControl = true;
+          setStickOutput(t.clientX - scx, t.clientY - scy, maxR);
+        } else if (stickTouchId === null && e.type === 'touchstart') {
+          if (Math.hypot(t.clientX - scx, t.clientY - scy) <= sr.width * 0.62) {
+            stickTouchId = t.identifier;
+            stickStillDown = true;
+            hitAnyControl = true;
+            touchStickEl.classList.add('active');
+            setStickOutput(t.clientX - scx, t.clientY - scy, maxR);
+          }
+        }
+      }
+      if (stickTouchId !== null && !stickStillDown) {
+        resetStick();
+      }
+    }
+
+    // 2. Check all remaining active fingers against the right-side action buttons
+    for (let i = 0; i < e.touches.length; i++) {
+      const t = e.touches[i];
+      if (t.identifier === stickTouchId) continue;
+      for (const item of touchButtonMap) {
+        const el = document.getElementById(item.id);
+        if (!el || el.style.display === 'none') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (
+          t.clientX >= r.left - padPx &&
+          t.clientX <= r.right + padPx &&
+          t.clientY >= r.top - padPx &&
+          t.clientY <= r.bottom + padPx
+        ) {
+          activeSet.add(item.key);
+          hitAnyControl = true;
+        }
+      }
+    }
+
+    if (hitAnyControl || e.type === 'touchend' || e.type === 'touchcancel') {
+      sfx.unlock();
+      if (hitAnyControl) e.preventDefault();
+      applyTouchState(activeSet);
+    }
+  }
+
+  if (touchControlsEl) {
+    touchControlsEl.addEventListener('touchstart', handleTouchEvent, { passive: false });
+    touchControlsEl.addEventListener('touchmove', handleTouchEvent, { passive: false });
+    touchControlsEl.addEventListener('touchend', handleTouchEvent, { passive: false });
+    touchControlsEl.addEventListener('touchcancel', handleTouchEvent, { passive: false });
+  }
+  // Fallback mouse drag for testing thumbstick & action buttons on desktop DevTools
+  if (touchStickEl) {
+    let mouseStick = false;
+    touchStickEl.addEventListener('mousedown', (e) => {
       e.preventDefault();
       sfx.unlock();
-      el.classList.add('pressed');
-      onDown();
+      mouseStick = true;
+      touchStickEl.classList.add('active');
+      const sr = touchStickEl.getBoundingClientRect();
+      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), sr.width * 0.34);
     });
-    const end = (e) => {
-      e.preventDefault();
-      el.classList.remove('pressed');
-      onUp();
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('pointerleave', end);
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseStick) return;
+      const sr = touchStickEl.getBoundingClientRect();
+      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), sr.width * 0.34);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!mouseStick) return;
+      mouseStick = false;
+      resetStick();
+    });
   }
-  bindTouch('touch-left', () => {
-    if (state === 'map') { walkToMapNode(mapState.currentNode - 1); return; }
-    keys.left = true;
-  }, () => keys.left = false);
-  bindTouch('touch-right', () => {
-    if (state === 'map') { walkToMapNode(mapState.currentNode + 1); return; }
-    keys.right = true;
-  }, () => keys.right = false);
-  bindTouch('touch-up', () => {
-    if (state === 'map') { walkToMapNode(mapState.currentNode + 1); return; }
-    keys.up = true;
-  }, () => keys.up = false);
-  bindTouch('touch-down', () => {
-    if (state === 'map') { walkToMapNode(mapState.currentNode - 1); return; }
-    keys.down = true;
-  }, () => keys.down = false);
-  bindTouch('touch-special', () => {
-    if (state === 'playing') keys.crowJustPressed = true;
-  }, () => {});
-  bindTouch('touch-run', () => keys.run = true, () => keys.run = false);
-  bindTouch('touch-jump', () => {
-    if (state === 'map') { enterSelectedMapLevel(); return; }
-    if (!keys.jump) keys.jumpJustPressed = true;
-    keys.jump = true;
-  }, () => keys.jump = false);
+  for (const item of touchButtonMap) {
+    const el = document.getElementById(item.id);
+    if (!el) continue;
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      const s = new Set();
+      s.add(item.key);
+      applyTouchState(s);
+    });
+    el.addEventListener('mouseup', () => applyTouchState(new Set()));
+    el.addEventListener('mouseleave', () => {
+      if (prevTouchState[item.key]) applyTouchState(new Set());
+    });
+  }
 
   // USB Controller / Gamepad API support
   const pad = {
@@ -4687,14 +4832,21 @@
     setOverlay('overlay-title');
   });
 
-  // Fullscreen toggle (next to Pause)
+  // Fullscreen toggle (next to Pause) — standard + moz/webkit + pseudo-fullscreen fallback
   const fsBtn = document.getElementById('btn-fullscreen');
+  const gameWrap = document.getElementById('game-wrap') || document.documentElement;
   function getFsElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null;
+    return document.fullscreenElement ||
+           document.mozFullScreenElement ||
+           document.webkitFullscreenElement ||
+           null;
+  }
+  function isEffectivelyFullscreen() {
+    return Boolean(getFsElement()) || document.body.classList.contains('pseudo-fullscreen');
   }
   function updateFullscreenIcon() {
     if (!fsBtn) return;
-    const isFs = Boolean(getFsElement());
+    const isFs = isEffectivelyFullscreen();
     fsBtn.textContent = isFs ? '🗗' : '⛶';
     fsBtn.title = isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen';
   }
@@ -4703,14 +4855,39 @@
       sfx.unlock();
       if (getFsElement()) {
         if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        document.body.classList.remove('pseudo-fullscreen');
+        updateFullscreenIcon();
+      } else if (document.body.classList.contains('pseudo-fullscreen')) {
+        document.body.classList.remove('pseudo-fullscreen');
+        updateFullscreenIcon();
       } else {
-        const el = document.documentElement;
-        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        const req = gameWrap.requestFullscreen ||
+                    gameWrap.mozRequestFullScreen ||
+                    gameWrap.webkitRequestFullscreen;
+        if (req) {
+          try {
+            const p = req.call(gameWrap);
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                // Fallback if browser denies native fullscreen (e.g. mobile Firefox/iOS)
+                document.body.classList.add('pseudo-fullscreen');
+                updateFullscreenIcon();
+              });
+            }
+          } catch {
+            document.body.classList.add('pseudo-fullscreen');
+            updateFullscreenIcon();
+          }
+        } else {
+          document.body.classList.add('pseudo-fullscreen');
+          updateFullscreenIcon();
+        }
       }
     });
     document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('mozfullscreenchange', updateFullscreenIcon);
     document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
   }
 

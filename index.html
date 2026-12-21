@@ -134,16 +134,12 @@
 
     <!-- Touch Controls (Mobile / Touch Devices) -->
     <div id="touch-controls">
-      <div class="touch-dpad">
-        <div></div>
-        <button class="touch-btn dpad" id="touch-up" aria-label="Up">▲</button>
-        <div></div>
-        <button class="touch-btn dpad" id="touch-left" aria-label="Left">◀</button>
-        <div class="dpad-center"></div>
-        <button class="touch-btn dpad" id="touch-right" aria-label="Right">▶</button>
-        <div></div>
-        <button class="touch-btn dpad" id="touch-down" aria-label="Down">▼</button>
-        <div></div>
+      <div class="touch-stick" id="touch-stick" aria-label="Directional Thumbstick">
+        <span class="stick-arrow up">▲</span>
+        <span class="stick-arrow down">▼</span>
+        <span class="stick-arrow left">◀</span>
+        <span class="stick-arrow right">▶</span>
+        <div class="stick-knob" id="touch-stick-knob"></div>
       </div>
       <div class="touch-group touch-actions">
         <button class="touch-btn special" id="touch-special" aria-label="Special Ability">★</button>
