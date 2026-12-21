@@ -342,6 +342,11 @@
   const touchKnobEl = document.getElementById('touch-stick-knob');
   let stickTouchId = null;
   let stickMapDir = 0;
+  const touchStick = {
+    x: 0, // signed analog horizontal throttle in [-1, 1] after deadzone & edge scaling
+    up: false,
+    down: false
+  };
 
   const touchButtonMap = [
     { id: 'touch-special', key: 'special' },
@@ -360,29 +365,28 @@
     }
     const nx = maxR > 0 ? kx / maxR : 0;
     const ny = maxR > 0 ? ky / maxR : 0;
-    const deadX = 0.20;
-    const runX = 0.55;
-    const deadY = 0.38;
+    const deadX = 0.14;
+    const fullX = 0.85;
+    const deadY = 0.55;
 
-    const l = nx < -deadX;
-    const r = nx > deadX;
     const u = ny < -deadY;
     const d = ny > deadY;
-    const isRunning = (l || r) && Math.abs(nx) > runX;
+    const absX = Math.abs(nx);
+    // Keep straight up/down presses from causing unintended horizontal drift
+    const effDeadX = (u || d) ? 0.28 : deadX;
+    const magX = absX > effDeadX ? Math.min(1, (absX - effDeadX) / (fullX - effDeadX)) : 0;
 
-    keys.left = l;
-    keys.right = r;
-    keys.up = u;
-    keys.down = d;
-    keys.run = isRunning;
+    touchStick.x = magX > 0 ? Math.sign(nx) * magX : 0;
+    touchStick.up = u;
+    touchStick.down = d;
 
     if (touchStickEl) {
-      touchStickEl.classList.toggle('running', isRunning && state === 'playing');
+      touchStickEl.classList.toggle('running', magX >= 0.9 && state === 'playing');
     }
 
     // One-step node walking when sliding thumb on the World Map
     if (state === 'map') {
-      const mDir = (r || u) ? 1 : (l || d) ? -1 : 0;
+      const mDir = (touchStick.x > 0.25 || u) ? 1 : (touchStick.x < -0.25 || d) ? -1 : 0;
       if (mDir !== 0 && mDir !== stickMapDir) {
         walkToMapNode(mapState.currentNode + mDir);
       }
@@ -400,11 +404,9 @@
       touchStickEl.classList.remove('running');
     }
     if (touchKnobEl) touchKnobEl.style.transform = 'translate(0px, 0px)';
-    keys.left = false;
-    keys.right = false;
-    keys.up = false;
-    keys.down = false;
-    keys.run = false;
+    touchStick.x = 0;
+    touchStick.up = false;
+    touchStick.down = false;
   }
 
   function applyTouchState(activeSet) {
@@ -1144,17 +1146,19 @@
     }
 
     // 2. Player Horizontal Movement (Keyboard + Touch + USB Controller)
-    const inputLeft = keys.left || pad.left;
-    const inputRight = keys.right || pad.right;
-    const inputUp = keys.up || pad.up;
-    const inputDown = keys.down || pad.down;
+    const digitalLeft = keys.left || pad.left;
+    const digitalRight = keys.right || pad.right;
+    const inputUp = keys.up || pad.up || touchStick.up;
+    const inputDown = keys.down || pad.down || touchStick.down;
     const inputRun = keys.run || pad.run;
     const inputJump = keys.jump || pad.jump;
     const inputJumpJust = keys.jumpJustPressed || pad.jumpJustPressed;
 
     const ch = getActiveChicken();
     const starBoost = (player.ouuuhTimer || 0) > 0 ? 1.18 : 1;
-    const moveDir = (inputRight ? 1 : 0) - (inputLeft ? 1 : 0);
+    const digitalDir = (digitalRight ? 1 : 0) - (digitalLeft ? 1 : 0);
+    const useTouchAnalog = digitalDir === 0 && touchStick.x !== 0;
+    const moveDir = digitalDir !== 0 ? digitalDir : Math.sign(touchStick.x);
 
     // Check Slippery Ice contact
     let onIce = false;
@@ -1169,7 +1173,14 @@
       }
     }
 
-    const maxSpeed = (inputRun ? ch.runSpeed : ch.walkSpeed) * starBoost;
+    let maxSpeed;
+    if (useTouchAnalog) {
+      const minWalkSpeed = ch.walkSpeed * 0.18;
+      const speedCurve = Math.pow(Math.abs(touchStick.x), 1.3);
+      maxSpeed = (minWalkSpeed + (ch.runSpeed - minWalkSpeed) * speedCurve) * starBoost;
+    } else {
+      maxSpeed = (inputRun ? ch.runSpeed : ch.walkSpeed) * starBoost;
+    }
     const accel = (player.grounded ? PHYSICS.groundAccel : PHYSICS.airAccel) * (onIce ? 0.22 : 1);
 
     // Crouch when holding Down on ground (prevents walking while crouched)
@@ -1184,12 +1195,17 @@
       else player.vx -= Math.sign(player.vx) * drag * dt;
     } else if (moveDir !== 0) {
       player.facing = moveDir;
-      player.vx += moveDir * accel * dt;
+      const targetVx = moveDir * maxSpeed;
       if (onIce && Math.sign(player.vx) !== moveDir && Math.random() < dt * 16) {
         spawnParticles(player.x + player.w / 2, player.y + player.h, 1, '#e8f9ff', 45, 0.28, 60, 2.8);
       }
-      if (Math.abs(player.vx) > maxSpeed) {
-        player.vx += (moveDir * maxSpeed - player.vx) * Math.min(1, dt * (onIce ? 4 : 12));
+      if (moveDir > 0 ? player.vx < targetVx : player.vx > targetVx) {
+        player.vx += moveDir * accel * dt;
+        if (moveDir > 0 ? player.vx > targetVx : player.vx < targetVx) {
+          player.vx = targetVx;
+        }
+      } else if (Math.abs(player.vx) > maxSpeed) {
+        player.vx += (targetVx - player.vx) * Math.min(1, dt * (onIce ? 4 : 12));
       }
     } else {
       const drag = (player.grounded ? PHYSICS.groundFriction : PHYSICS.airDrag) * (onIce ? 0.16 : 1);
