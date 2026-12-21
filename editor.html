@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pecan Run — Level Editor</title>
+  <link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Toolbar -->
+    <header class="topbar">
+      <div class="brand">🐔 Pecan Run Editor</div>
+      <select id="level-select" title="Choose level to edit"></select>
+      <button class="btn" id="btn-new-level" title="Create blank level">+ New</button>
+      <button class="btn" id="btn-dup-level" title="Duplicate current level">Dup</button>
+      <button class="btn danger" id="btn-del-level" title="Delete current level">Del</button>
+      <div class="sep"></div>
+
+      <label class="field-inline">Code <input type="text" class="code-input" id="meta-code" /></label>
+      <label class="field-inline">Name <input type="text" id="meta-name" /></label>
+      <label class="field-inline">Theme <select id="meta-theme"></select></label>
+      <label class="field-inline">W <input type="number" id="meta-cols" min="30" max="240" /></label>
+      <label class="field-inline">H <input type="number" id="meta-rows" min="16" max="50" /></label>
+      <div class="sep"></div>
+
+      <button class="btn" id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button class="btn" id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+      <button class="btn" id="btn-grid" title="Toggle Grid (G)">Grid</button>
+      <button class="btn" id="btn-zoom-out" title="Zoom Out (-)">−</button>
+      <span id="zoom-label" style="min-width:36px;text-align:center;color:var(--muted);font-weight:700;">100%</span>
+      <button class="btn" id="btn-zoom-in" title="Zoom In (+)">+</button>
+      <div class="sep"></div>
+
+      <button class="btn" id="btn-audit" title="Check level for overlaps & floating objects">Audit</button>
+      <button class="btn" id="btn-import" title="Import levels.json">Import</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
+      <button class="btn" id="btn-copy" title="Copy levels.json to clipboard">Copy JSON</button>
+      <button class="btn good" id="btn-export" title="Download data/levels.json">Export levels.json</button>
+      <a class="btn primary" href="index.html" target="_blank" style="text-decoration:none;">▶ Open Game</a>
+    </header>
+
+    <!-- Left Tool Palette -->
+    <aside class="sidebar" id="palette"></aside>
+
+    <!-- Main Scrollable Level Canvas -->
+    <main class="workspace" id="workspace">
+      <canvas id="editorCanvas"></canvas>
+    </main>
+
+    <!-- Right Inspector & Audit Panel -->
+    <aside class="sidebar right">
+      <div>
+        <div class="group-title">Selected Object</div>
+        <div id="inspector">
+          <div class="empty-hint">
+            Use <strong>Select</strong> to click any moving platform, block, or critter to inspect and tweak its properties.<br /><br />
+            <strong>Right-click</strong> anywhere to erase quickly. Hold <strong>Space</strong> + drag (or middle mouse) to pan.
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-title">Level Audit</div>
+        <div id="audit-results" class="audit-list">
+          <div class="empty-hint">Click <strong>Audit</strong> to check for unreachable pecans, floating items, or critters stuck in solids/hazards.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-title">Shortcuts</div>
+        <div class="empty-hint" style="font-size:11.5px;">
+          <strong>Right-click:</strong> Quick erase<br />
+          <strong>Space + drag:</strong> Pan canvas<br />
+          <strong>G:</strong> Toggle tile grid<br />
+          <strong>Ctrl+Z / Y:</strong> Undo / Redo<br />
+          <strong>Delete:</strong> Delete selected<br />
+          <strong>Wheel (+/-):</strong> Zoom in / out
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div id="status-left">Tile: <strong>0, 0</strong></div>
+      <div id="status-center">Tool: <strong>Solid Ground</strong></div>
+      <div id="status-right">Export <code>levels.json</code> into <code>ChickenGame/data/</code> to save changes.</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/editor.js"></script>
+</body>
+</html>

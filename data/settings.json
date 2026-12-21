@@ -1,0 +1,56 @@
+{
+  "viewport": {
+    "width": 960,
+    "height": 540,
+    "tileSize": 40
+  },
+  "map": {
+    "width": 2760,
+    "height": 760,
+    "nodePositions": [
+      {
+        "x": 290,
+        "y": 455
+      },
+      {
+        "x": 830,
+        "y": 295
+      },
+      {
+        "x": 1380,
+        "y": 430
+      },
+      {
+        "x": 1920,
+        "y": 295
+      },
+      {
+        "x": 2470,
+        "y": 435
+      }
+    ]
+  },
+  "playerDefaults": {
+    "startingLives": 4,
+    "maxHp": 2,
+    "pecansPerOneUp": 25
+  },
+  "physics": {
+    "gravity": 1580,
+    "maxFall": 760,
+    "flutterFall": 150,
+    "flutterDuration": 0.42,
+    "walkSpeed": 265,
+    "runSpeed": 365,
+    "groundAccel": 2100,
+    "airAccel": 1450,
+    "groundFriction": 1950,
+    "airDrag": 320,
+    "jumpVel": -615,
+    "jumpCut": 0.52,
+    "stompBounce": -470,
+    "stompHighBounce": -650,
+    "coyoteTime": 0.11,
+    "jumpBuffer": 0.13
+  }
+}

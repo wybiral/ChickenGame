@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pecan Run — A Backyard Chicken Platformer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="gameCanvas" width="960" height="540" aria-label="Pecan Run platformer game"></canvas>
+
+    <div id="hud-controls">
+      <div class="icon-btn" id="pad-indicator" title="USB Controller Connected" style="display:none;width:auto;padding:0 9px;font-size:0.8rem;gap:4px;cursor:default;">🎮</div>
+      <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="Pause (P)" style="display:none;">⏸</button>
+      <button class="icon-btn" id="btn-restart" title="Restart Level (R)" style="display:none;">↺</button>
+    </div>
+
+    <!-- Title Overlay -->
+    <div class="overlay active" id="overlay-title">
+      <div class="card">
+        <h1>PECAN RUN</h1>
+        <div class="subtitle">A Backyard Chicken Platformer</div>
+        <div class="btn-row">
+          <button class="btn" id="btn-play">▶ Start Game</button>
+          <button class="btn secondary" id="btn-continue" style="display:none;">Continue Map →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Overlay -->
+    <div class="overlay" id="overlay-levels">
+      <div class="card">
+        <h1 style="font-size:2rem;">Choose a Backyard Stage</h1>
+        <div class="subtitle">Scroll across &amp; climb high for secret Cola bottles!</div>
+        <div class="level-grid" id="level-grid"></div>
+        <div class="btn-row">
+          <button class="btn slate" id="btn-levels-back">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay" id="overlay-pause">
+      <div class="card">
+        <h1 style="font-size:2.2rem;">Paused</h1>
+        <div class="subtitle">Take a breather in the shade.</div>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-resume">Resume</button>
+          <button class="btn amber" id="btn-pause-restart">Restart Stage</button>
+          <button class="btn" id="btn-pause-map">World Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Clear Overlay -->
+    <div class="overlay" id="overlay-clear">
+      <div class="card">
+        <h1 style="font-size:2.2rem;" id="clear-title">Stage Clear!</h1>
+        <div class="subtitle" id="clear-subtitle">You reached the coop!</div>
+        <div class="stats-box">
+          <div class="stat"><span>Pecans</span><span id="stat-pecans">0 / 0</span></div>
+          <div class="stat"><span>Cola</span><span id="stat-colas">0 / 0</span></div>
+          <div class="stat"><span>Enemies Stomped</span><span id="stat-stomps">0</span></div>
+          <div class="stat"><span>Total Score</span><span id="stat-score">0</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-next-level">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chicken Character Select Overlay (shown before each stage) -->
+    <div class="overlay" id="overlay-chicken">
+      <div class="card">
+        <h1 style="font-size:2rem;">Choose Your Chicken</h1>
+        <div class="subtitle" id="chicken-stage-subtitle">1-1 Sunny Backyard</div>
+        <div class="chicken-grid">
+          <button type="button" class="chicken-card" id="pick-salt">
+            <canvas id="preview-salt" width="110" height="86"></canvas>
+            <div class="cname">Salt</div>
+            <div class="cmeta">Silver Lakenvelder</div>
+            <div class="cperk" style="background:#eef5ff;color:#1f4b82;border-color:#5b9bd5;">Star Shield</div>
+          </button>
+          <button type="button" class="chicken-card" id="pick-pepper">
+            <canvas id="preview-pepper" width="110" height="86"></canvas>
+            <div class="cname">Pepper</div>
+            <div class="cmeta">Easter Egger</div>
+            <div class="cperk" style="background:#fff3e0;color:#8a4f1b;border-color:#e6a23c;">Long Flutter</div>
+          </button>
+          <button type="button" class="chicken-card" id="pick-nutmeg">
+            <canvas id="preview-nutmeg" width="110" height="86"></canvas>
+            <div class="cname">Nutmeg</div>
+            <div class="cmeta">Barred Rock</div>
+            <div class="cperk" style="background:#edeff2;color:#2b303a;border-color:#68707a;">Plop Attack</div>
+          </button>
+          <button type="button" class="chicken-card" id="pick-ginger">
+            <canvas id="preview-ginger" width="110" height="86"></canvas>
+            <div class="cname">Ginger</div>
+            <div class="cmeta">Rhode Island Red</div>
+            <div class="cperk" style="background:#fdecea;color:#8c1d18;border-color:#d9534f;">Crow Stun</div>
+          </button>
+          <button type="button" class="chicken-card" id="pick-piquin">
+            <canvas id="preview-piquin" width="110" height="86"></canvas>
+            <div class="cname">Piquin</div>
+            <div class="cmeta">Sicilian Buttercup</div>
+            <div class="cperk" style="background:#fff9e0;color:#8a5d0c;border-color:#e8b63a;">Double Jump</div>
+          </button>
+        </div>
+        <div class="btn-row">
+          <button class="btn slate" id="btn-chicken-back">Back to Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="overlay-gameover">
+      <div class="card">
+        <h1 style="font-size:2.2rem;">Out of Feathers!</h1>
+        <div class="subtitle" id="gameover-subtitle">The backyard critters won this round.</div>
+        <div class="stats-box">
+          <div class="stat"><span>Reached</span><span id="go-level">1-1</span></div>
+          <div class="stat"><span>Score</span><span id="go-score">0</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-retry">Try Again</button>
+          <button class="btn amber" id="btn-go-map">World Map</button>
+          <button class="btn slate" id="btn-go-title">Title</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch Controls -->
+    <div id="touch-controls">
+      <div class="touch-group">
+        <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
+        <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button class="touch-btn" id="touch-run" aria-label="Dash">⚡</button>
+        <button class="touch-btn" id="touch-jump" aria-label="Jump">▲</button>
+      </div>
+    </div>
+  </div>
+
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

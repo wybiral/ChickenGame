@@ -1,0 +1,439 @@
+:root {
+  --ink: #2a1d14;
+  --cream: #fff8e7;
+  --warm: #f4d9a6;
+  --accent: #d93829;
+  --gold: #f5b63b;
+  --leaf: #3f8f45;
+  --shadow: rgba(25, 14, 8, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1b241d;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+
+#game-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 45%, #2b3a2e 0%, #161d18 100%);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 1280px;
+  max-height: 720px;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
+  background: #8fd3ff;
+  image-rendering: auto;
+}
+
+/* Overlay Screens */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  padding: 16px;
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card {
+  width: min(560px, 92vw);
+  background: linear-gradient(180deg, #fffaf0 0%, #f7e6c4 100%);
+  border: 4px solid #3a2618;
+  border-radius: 20px;
+  padding: 26px 28px 24px;
+  box-shadow: 0 12px 0 rgba(58, 38, 24, 0.9), 0 22px 50px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  position: relative;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  letter-spacing: 1px;
+  color: #2f1b0f;
+  text-shadow: 0 3px 0 #f5b63b;
+  line-height: 1.05;
+}
+
+.subtitle {
+  margin: 6px 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #6b4628;
+  letter-spacing: 0.4px;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 2px dashed #c8a26a;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #462d1b;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  background: #fff;
+  border: 2px solid #4d3523;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #2a1d14;
+  margin: 0 1px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+button.btn {
+  appearance: none;
+  border: 3px solid #2f1b0f;
+  border-radius: 12px;
+  padding: 11px 22px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(180deg, #ef5343 0%, #c72d20 100%);
+  box-shadow: 0 4px 0 #2f1b0f;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+button.btn:hover {
+  filter: brightness(1.06);
+}
+
+button.btn.ui-focus,
+.level-card.ui-focus,
+button.btn:focus-visible,
+.level-card:focus-visible {
+  outline: 4px solid #ffd54f;
+  outline-offset: 3px;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 0 #2f1b0f, 0 0 18px rgba(255, 213, 79, 0.85);
+  filter: brightness(1.08);
+  position: relative;
+  z-index: 2;
+}
+
+button.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #2f1b0f;
+}
+
+button.btn.secondary {
+  background: linear-gradient(180deg, #5eb85b 0%, #3b883d 100%);
+}
+
+button.btn.amber {
+  background: linear-gradient(180deg, #f8c54c 0%, #d8921a 100%);
+  color: #2f1b0f;
+}
+
+button.btn.slate {
+  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0 16px;
+}
+
+.level-card {
+  border: 3px solid #3a2618;
+  border-radius: 14px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #3a2618;
+  transition: transform 0.1s ease, filter 0.12s ease;
+  color: #2a1d14;
+}
+
+.level-card:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.level-card small {
+  display: block;
+  font-size: 0.76rem;
+  margin-top: 3px;
+  opacity: 0.85;
+}
+
+.level-card.theme-backyard {
+  background: linear-gradient(180deg, #9be0ff 0%, #86d67a 100%);
+}
+
+.level-card.theme-grove {
+  background: linear-gradient(180deg, #ffd48e 0%, #d9823b 100%);
+}
+
+.level-card.theme-rooftop {
+  background: linear-gradient(180deg, #4b508f 0%, #9b6b8e 100%);
+  color: #fff8e7;
+}
+
+.level-card.theme-winter {
+  background: linear-gradient(180deg, #cfefff 0%, #eef9ff 100%);
+  color: #1e3a52;
+}
+
+.level-card.theme-desert {
+  background: linear-gradient(180deg, #ffcf8c 0%, #d9824c 100%);
+  color: #3d210f;
+}
+
+#overlay-chicken .card {
+  width: min(880px, 96vw);
+}
+
+.chicken-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 14px 0 14px;
+}
+
+@media (max-width: 820px) {
+  .chicken-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .chicken-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.chicken-card {
+  appearance: none;
+  border: 3px solid #3a2618;
+  border-radius: 16px;
+  padding: 12px 10px 11px;
+  cursor: pointer;
+  text-align: center;
+  color: #2a1d14;
+  background: linear-gradient(180deg, #fffdf8 0%, #f3e0bb 100%);
+  box-shadow: 0 5px 0 #3a2618;
+  transition: transform 0.1s ease, filter 0.12s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chicken-card:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.chicken-card.ui-focus,
+.chicken-card:focus-visible {
+  outline: 4px solid #ffd54f;
+  outline-offset: 3px;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 0 #2f1b0f, 0 0 18px rgba(255, 213, 79, 0.85);
+}
+
+.chicken-card canvas {
+  display: block;
+  margin: 0 auto 8px;
+  width: 110px;
+  height: 86px;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chicken-card .cname {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #2f1b0f;
+  white-space: nowrap;
+}
+
+.chicken-card .cmeta {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #6b4628;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.chicken-card .cperk {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: #e8f5e9;
+  color: #2e6b31;
+  border: 1.5px solid #8bc34a;
+  white-space: nowrap;
+}
+
+.stats-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 14px 0 18px;
+  text-align: left;
+}
+
+.stat {
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid #cfa973;
+  border-radius: 10px;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+/* Compact floating HUD toolbar (top-right inside viewport) */
+#hud-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2.5px solid #2f1b0f;
+  background: rgba(255, 248, 231, 0.9);
+  color: #2f1b0f;
+  font-weight: 900;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 rgba(47, 27, 15, 0.85);
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(47, 27, 15, 0.85);
+}
+
+/* Touch Controls */
+#touch-controls {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 12;
+}
+
+#touch-controls.visible {
+  display: flex;
+}
+
+.touch-group {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #2f1b0f;
+  background: rgba(255, 248, 231, 0.68);
+  color: #2f1b0f;
+  font-size: 1.3rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 rgba(47, 27, 15, 0.6);
+  touch-action: manipulation;
+}
+
+.touch-btn.pressed {
+  background: rgba(248, 197, 76, 0.92);
+  transform: translateY(2px);
+}
+
+@media (max-width: 700px) {
+  canvas {
+    border-radius: 0;
+    max-height: 100vh;
+  }
+  .card {
+    padding: 18px 16px;
+  }
+}

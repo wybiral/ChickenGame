@@ -1,0 +1,59 @@
+{
+  "salt": {
+    "id": "salt",
+    "name": "Salt",
+    "w": 28,
+    "h": 34,
+    "flutterDuration": 0.42,
+    "walkSpeed": 265,
+    "runSpeed": 365,
+    "jumpVel": -615,
+    "hasOuuuh": true,
+    "ouuuhDuration": 5,
+    "ouuuhRecharge": 24
+  },
+  "pepper": {
+    "id": "pepper",
+    "name": "Pepper",
+    "w": 25,
+    "h": 40,
+    "flutterDuration": 0.96,
+    "walkSpeed": 260,
+    "runSpeed": 360,
+    "jumpVel": -628
+  },
+  "nutmeg": {
+    "id": "nutmeg",
+    "name": "Nutmeg",
+    "w": 34,
+    "h": 38,
+    "flutterDuration": 0,
+    "walkSpeed": 248,
+    "runSpeed": 342,
+    "jumpVel": -648,
+    "hasPlop": true
+  },
+  "ginger": {
+    "id": "ginger",
+    "name": "Ginger",
+    "w": 36,
+    "h": 48,
+    "flutterDuration": 0.32,
+    "walkSpeed": 256,
+    "runSpeed": 356,
+    "jumpVel": -658,
+    "hasCrow": true
+  },
+  "piquin": {
+    "id": "piquin",
+    "name": "Piquin",
+    "w": 24,
+    "h": 33,
+    "flutterDuration": 0.36,
+    "walkSpeed": 278,
+    "runSpeed": 382,
+    "jumpVel": -648,
+    "doubleJumpVel": -595,
+    "hasDoubleJump": true
+  }
+}
