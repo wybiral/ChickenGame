@@ -1909,16 +1909,15 @@
     if (!level) return;
     const t = level.theme;
 
-    // 1. Sky Gradient (cached per theme to avoid per-frame allocations)
-    if (!render._skyCache) render._skyCache = {};
-    let sky = render._skyCache[t.id];
-    if (!sky) {
-      sky = ctx.createLinearGradient(0, 0, 0, VH);
-      sky.addColorStop(0, t.skyTop);
-      sky.addColorStop(0.55, t.skyMid);
-      sky.addColorStop(1, t.skyBottom);
-      render._skyCache[t.id] = sky;
-    }
+    // Guarantee a clean Canvas2D state at the start of every frame
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+
+    // 1. Sky Gradient (solid base clear + gradient)
+    const sky = ctx.createLinearGradient(0, 0, 0, VH);
+    sky.addColorStop(0, t.skyTop);
+    sky.addColorStop(0.55, t.skyMid);
+    sky.addColorStop(1, t.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, VW, VH);
 
@@ -1976,56 +1975,39 @@
     const r0 = Math.max(0, Math.floor(cam.y / TILE) - 1);
     const r1 = Math.min(level.rows - 1, Math.ceil((cam.y + VH) / TILE) + 1);
 
-    // Solid Terrain Tiles (chunked into <=1024px strips so mobile GPUs never exceed 4096px texture limits!)
-    const CHUNK_W = 1024;
-    if (!level._terrainChunks) {
-      level._terrainChunks = [];
-      for (let cx0 = 0; cx0 < level.width; cx0 += CHUNK_W) {
-        const cw = Math.min(CHUNK_W, level.width - cx0);
-        const cc = document.createElement('canvas');
-        cc.width = cw;
-        cc.height = level.height;
-        const tctx = cc.getContext('2d');
-        const colStart = Math.floor(cx0 / TILE);
-        const colEnd = Math.min(level.cols - 1, Math.ceil((cx0 + cw) / TILE));
-        for (let r = 0; r < level.rows; r++) {
-          for (let c = colStart; c <= colEnd; c++) {
-            if (level.grid[r][c] !== 1) continue;
-            const x = c * TILE - cx0;
-            const y = r * TILE;
-            const exposedTop = r === 0 || level.grid[r - 1][c] === 0;
-            tctx.fillStyle = (c + r) % 2 === 0 ? t.groundBody : t.groundDark;
-            tctx.fillRect(x, y, TILE, TILE);
-            tctx.fillStyle = t.groundSpeck;
-            tctx.fillRect(x + 6, y + 10, 6, 5);
-            tctx.fillRect(x + 24, y + 22, 8, 6);
-            if (t.id === 'rooftop') {
-              tctx.strokeStyle = 'rgba(0,0,0,0.22)';
-              tctx.lineWidth = 2;
-              tctx.strokeRect(x, y, TILE, TILE / 2);
-              tctx.strokeRect(x, y + TILE / 2, TILE, TILE / 2);
-            }
-            if (exposedTop) {
-              tctx.fillStyle = t.groundTop;
-              tctx.fillRect(x, y, TILE, 12);
-              tctx.fillStyle = t.groundTopHi;
-              tctx.fillRect(x, y, TILE, 4);
-              tctx.fillStyle = t.groundTop;
-              for (let g = 0; g < 4; g++) {
-                tctx.beginPath();
-                tctx.arc(x + 5 + g * 10, y + 11, 5.5, 0, Math.PI);
-                tctx.fill();
-              }
-            }
+    // Solid Terrain Tiles (direct crisp draw of only visible tiles — zero offscreen GPU texture flicker!)
+    const isRooftop = t.id === 'rooftop';
+    for (let r = r0; r <= r1; r++) {
+      const row = level.grid[r];
+      const y = r * TILE;
+      for (let c = c0; c <= c1; c++) {
+        if (row[c] !== 1) continue;
+        const x = c * TILE;
+        const exposedTop = r === 0 || level.grid[r - 1][c] === 0;
+        ctx.fillStyle = ((c + r) & 1) === 0 ? t.groundBody : t.groundDark;
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = t.groundSpeck;
+        ctx.fillRect(x + 6, y + 10, 6, 5);
+        ctx.fillRect(x + 24, y + 22, 8, 6);
+        if (isRooftop) {
+          ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, TILE, TILE / 2);
+          ctx.strokeRect(x, y + TILE / 2, TILE, TILE / 2);
+        }
+        if (exposedTop) {
+          ctx.fillStyle = t.groundTop;
+          ctx.fillRect(x, y, TILE, 12);
+          ctx.fillStyle = t.groundTopHi;
+          ctx.fillRect(x, y, TILE, 4);
+          ctx.fillStyle = t.groundTop;
+          for (let g = 0; g < 4; g++) {
+            ctx.beginPath();
+            ctx.arc(x + 5 + g * 10, y + 11, 5.5, 0, Math.PI);
+            ctx.fill();
           }
         }
-        level._terrainChunks.push({ canvas: cc, x: cx0, w: cw });
       }
-    }
-    const visRight = cam.x + VW + 40;
-    for (const ch of level._terrainChunks) {
-      if (ch.x + ch.w < cam.x - 40 || ch.x > visRight) continue;
-      ctx.drawImage(ch.canvas, ch.x, 0);
     }
 
     // One-Way Platforms (branches / deck rails / clotheslines)
