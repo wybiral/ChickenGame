@@ -1,6 +1,6 @@
 'use strict';
 
-// 2. SOUND ENGINE (Web Audio Procedural SFX)
+// 2. SOUND ENGINE (Web Audio Procedural SFX + Looping Theme BGM)
 // =========================================================================
 class SoundFX {
   constructor() {
@@ -8,6 +8,23 @@ class SoundFX {
     this.muted = false;
     this.pecanCombo = 0;
     this.lastPecanTime = 0;
+
+    // Background music state
+    this.musicVolume = 0.35;
+    this.musicTracks = new Map();
+    this.musicAudio = null;
+    this.musicSrc = null;
+    this.musicWanted = false;
+    this.musicPaused = false;
+    this.musicPendingUnlock = false;
+    this.tabHidden = typeof document !== 'undefined' ? Boolean(document.hidden) : false;
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        this.tabHidden = Boolean(document.hidden);
+        this._syncMusicPlayback();
+      });
+    }
   }
 
   unlock() {
@@ -18,11 +35,109 @@ class SoundFX {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    if (this.musicPendingUnlock) {
+      this._syncMusicPlayback();
+    }
   }
 
   toggleMute() {
     this.muted = !this.muted;
+    this._syncMusicPlayback();
     return this.muted;
+  }
+
+  _getMusicTrack(src) {
+    let audio = this.musicTracks.get(src);
+    if (!audio) {
+      audio = new Audio(src);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = this.musicVolume;
+      this.musicTracks.set(src, audio);
+    }
+    return audio;
+  }
+
+  _syncMusicPlayback() {
+    const audio = this.musicAudio;
+    if (!audio) return;
+    audio.volume = this.musicVolume;
+    audio.muted = this.muted;
+
+    if (!this.musicWanted || this.musicPaused || this.muted || this.tabHidden) {
+      audio.pause();
+      return;
+    }
+
+    if (!audio.paused) {
+      this.musicPendingUnlock = false;
+      return;
+    }
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(() => {
+        if (this.musicAudio === audio) {
+          this.musicPendingUnlock = false;
+          if (!this.musicWanted || this.musicPaused || this.muted || this.tabHidden) {
+            audio.pause();
+          }
+        }
+      }).catch((err) => {
+        if (
+          err && err.name === 'NotAllowedError' &&
+          this.musicAudio === audio &&
+          this.musicWanted && !this.musicPaused && !this.muted && !this.tabHidden
+        ) {
+          this.musicPendingUnlock = true;
+        }
+      });
+    }
+  }
+
+  playMusic(src, { restart = true } = {}) {
+    if (!src) {
+      this.stopMusic();
+      return;
+    }
+    const switchingTrack = this.musicSrc !== src;
+    if (switchingTrack && this.musicAudio) {
+      this.musicAudio.pause();
+      try { this.musicAudio.currentTime = 0; } catch {}
+    }
+    const audio = this._getMusicTrack(src);
+    this.musicAudio = audio;
+    this.musicSrc = src;
+    this.musicWanted = true;
+    this.musicPaused = false;
+    this.musicPendingUnlock = false;
+    if (switchingTrack || restart) {
+      try { audio.currentTime = 0; } catch {}
+    }
+    this._syncMusicPlayback();
+  }
+
+  pauseMusic() {
+    if (!this.musicWanted) return;
+    this.musicPaused = true;
+    this._syncMusicPlayback();
+  }
+
+  resumeMusic() {
+    if (!this.musicWanted) return;
+    this.musicPaused = false;
+    this._syncMusicPlayback();
+  }
+
+  stopMusic() {
+    this.musicWanted = false;
+    this.musicPaused = false;
+    this.musicPendingUnlock = false;
+    this.musicSrc = null;
+    if (this.musicAudio) {
+      this.musicAudio.pause();
+      try { this.musicAudio.currentTime = 0; } catch {}
+    }
   }
 
   tone(freq, endFreq, duration, type = 'triangle', gainVal = 0.14, delay = 0) {

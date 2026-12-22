@@ -863,6 +863,7 @@
       mapState.unlockFlashTimer = 1.8;
       sfx.checkpoint();
     }
+    sfx.stopMusic();
     state = 'map';
     setOverlay(null);
   }
@@ -905,6 +906,7 @@
     const def = LEVEL_DEFS[idx];
     const sub = document.getElementById('chicken-stage-subtitle');
     if (sub && def) sub.textContent = `${def.code}  •  ${def.name}`;
+    sfx.stopMusic();
     state = 'chicken';
     setOverlay('overlay-chicken');
     // Default highlight to whichever chicken the player last picked
@@ -1062,6 +1064,8 @@
 
     setOverlay(null);
     state = 'playing';
+    const musicSrc = (level.theme && level.theme.music) || (level.themeId ? `audio/${level.themeId}.mp3` : null);
+    sfx.playMusic(musicSrc, { restart: true });
   }
 
   function respawnAtCheckpoint() {
@@ -1097,6 +1101,7 @@
     lives -= 1;
     spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 16, '#ffffff', 160, 0.6, 260, 5);
     if (lives <= 0) {
+      sfx.stopMusic();
       document.getElementById('go-level').textContent = `${level.code} ${level.name}`;
       document.getElementById('go-score').textContent = score.toLocaleString();
       state = 'gameover';
@@ -1781,6 +1786,7 @@
     // 9. Goal (Chicken Coop!)
     if (rectOverlap(player.x, player.y, player.w, player.h, level.goal.x + 12, level.goal.y - 24, 72, 104)) {
       player.winPose = true;
+      sfx.stopMusic();
       sfx.clear();
       spawnParticles(level.goal.x + 48, level.goal.y, 26, '#ffea70', 210, 0.9, 140, 5.5);
       showLevelClear();
@@ -4771,6 +4777,7 @@
   function setOverlay(activeId) {
     activeOverlayId = activeId;
     if (activeId === 'overlay-title') {
+      sfx.stopMusic();
       const contBtn = document.getElementById('btn-continue');
       if (contBtn) contBtn.style.display = clearedLevels.size > 0 ? 'inline-block' : 'none';
       const playBtn = document.getElementById('btn-play');
@@ -4808,9 +4815,11 @@
   function togglePause() {
     if (state === 'playing') {
       state = 'paused';
+      sfx.pauseMusic();
       setOverlay('overlay-pause');
     } else if (state === 'paused') {
       state = 'playing';
+      sfx.resumeMusic();
       setOverlay(null);
     }
   }

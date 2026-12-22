@@ -20,7 +20,8 @@
     "ambientType": "dandelion",
     "hazardType": "bramble",
     "hasFence": true,
-    "isNight": false
+    "isNight": false,
+    "music": "audio/backyard.mp3"
   },
   "grove": {
     "id": "grove",
@@ -43,7 +44,8 @@
     "ambientType": "leaves",
     "hazardType": "bramble",
     "hasTrees": true,
-    "isNight": false
+    "isNight": false,
+    "music": "audio/grove.mp3"
   },
   "rooftop": {
     "id": "rooftop",
@@ -66,7 +68,8 @@
     "ambientType": "fireflies",
     "hazardType": "spikes",
     "hasCity": true,
-    "isNight": true
+    "isNight": true,
+    "music": "audio/rooftop.mp3"
   },
   "winter": {
     "id": "winter",
@@ -89,7 +92,8 @@
     "ambientType": "snow",
     "hazardType": "spikes",
     "hasPines": true,
-    "isNight": false
+    "isNight": false,
+    "music": "audio/winter.mp3"
   },
   "desert": {
     "id": "desert",
@@ -112,6 +116,7 @@
     "ambientType": "sand",
     "hazardType": "spikes",
     "hasMesas": true,
-    "isNight": false
+    "isNight": false,
+    "music": "audio/desert.mp3"
   }
 }
