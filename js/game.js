@@ -6,13 +6,38 @@
   // 1. CONSTANTS & VIEWPORT
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
-  // On Firefox for Android (GeckoView), DrawTargetWebgl's GPU path-atlas blitter can
-  // flicker around animated vector objects; willReadFrequently uses software Skia instead.
-  const isAndroidGecko = /Android/i.test(navigator.userAgent) && /Gecko\/\d/i.test(navigator.userAgent);
-  let ctx = canvas.getContext('2d', isAndroidGecko
-    ? { alpha: false, willReadFrequently: true }
-    : { alpha: false }
+  const isTouchCapable = Boolean(
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0 ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
   );
+  const isFirefoxMobile = isTouchCapable && (
+    /Firefox|FxiOS/i.test(navigator.userAgent) ||
+    (/Android/i.test(navigator.userAgent) && /Gecko\/\d/i.test(navigator.userAgent))
+  );
+  let backCanvas = null;
+  let displayCtx = null;
+  let ctx;
+  if (isFirefoxMobile) {
+    // Render the entire frame synchronously into an offscreen software-Skia canvas,
+    // then blit once onto the onscreen canvas so Firefox Mobile never composites
+    // mid-frame or thrashes DrawTargetWebgl's path atlas around moving objects.
+    displayCtx = canvas.getContext('2d');
+    backCanvas = document.createElement('canvas');
+    backCanvas.width = canvas.width;
+    backCanvas.height = canvas.height;
+    ctx = backCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    // Trigger a 1x1 readback once to guarantee Gecko backs backCanvas with CPU Skia.
+    try { ctx.getImageData(0, 0, 1, 1); } catch {}
+  } else {
+    ctx = canvas.getContext('2d', { alpha: false });
+  }
+  function presentFrame() {
+    if (!displayCtx || !backCanvas) return;
+    displayCtx.setTransform(1, 0, 0, 1, 0, 0);
+    displayCtx.globalAlpha = 1;
+    displayCtx.drawImage(backCanvas, 0, 0);
+  }
   let VW = 960;
   let VH = 540;
   let TILE = 40;
@@ -1934,6 +1959,7 @@
     if (state === 'map' || state === 'title' || state === 'chicken') {
       renderOverworldMap(state === 'title');
       if (state === 'chicken') drawChickenPreviews();
+      presentFrame();
       return;
     }
     if (!level) return;
@@ -2005,8 +2031,9 @@
     const r0 = Math.max(0, Math.floor(cam.y / TILE) - 1);
     const r1 = Math.min(level.rows - 1, Math.ceil((cam.y + VH) / TILE) + 1);
 
-    // Solid Terrain Tiles (direct crisp draw of only visible tiles — zero offscreen GPU texture flicker!)
+    // Solid Terrain Tiles (direct crisp draw of only visible tiles, with batched grass arcs)
     const isRooftop = t.id === 'rooftop';
+    const grassBumps = [];
     for (let r = r0; r <= r1; r++) {
       const row = level.grid[r];
       const y = r * TILE;
@@ -2030,14 +2057,23 @@
           ctx.fillRect(x, y, TILE, 12);
           ctx.fillStyle = t.groundTopHi;
           ctx.fillRect(x, y, TILE, 4);
-          ctx.fillStyle = t.groundTop;
-          for (let g = 0; g < 4; g++) {
-            ctx.beginPath();
-            ctx.arc(x + 5 + g * 10, y + 11, 5.5, 0, Math.PI);
-            ctx.fill();
-          }
+          grassBumps.push(x, y);
         }
       }
+    }
+    if (grassBumps.length > 0) {
+      ctx.fillStyle = t.groundTop;
+      ctx.beginPath();
+      for (let i = 0; i < grassBumps.length; i += 2) {
+        const bx = grassBumps[i];
+        const by = grassBumps[i + 1] + 11;
+        for (let g = 0; g < 4; g++) {
+          const gx = bx + 5 + g * 10;
+          ctx.moveTo(gx + 5.5, by);
+          ctx.arc(gx, by, 5.5, 0, Math.PI);
+        }
+      }
+      ctx.fill();
     }
 
     // One-Way Platforms (branches / deck rails / clotheslines)
@@ -2268,6 +2304,7 @@
 
     // Draw crisp in-canvas HUD when playing / paused
     if (state === 'playing' || state === 'paused') drawHUD();
+    presentFrame();
   }
 
   function drawCloud(x, y, s) {
@@ -2308,20 +2345,21 @@
       ctx.closePath();
       ctx.fill();
 
-      // White picket fence silhouettes
+      // White picket fence silhouettes (batched into a single path fill)
       const offset = -(cam.x * 0.36) % 44;
       ctx.fillStyle = 'rgba(255, 250, 238, 0.72)';
       ctx.fillRect(0, 442, VW, 7);
       ctx.fillRect(0, 464, VW, 7);
+      ctx.beginPath();
       for (let x = offset - 44; x < VW + 44; x += 22) {
-        ctx.beginPath();
         ctx.moveTo(x, 488);
         ctx.lineTo(x, 434);
         ctx.lineTo(x + 7, 424);
         ctx.lineTo(x + 14, 434);
         ctx.lineTo(x + 14, 488);
-        ctx.fill();
+        ctx.closePath();
       }
+      ctx.fill();
     } else if (t.hasTrees) {
       // Layered Pecan Grove Trunks
       const step = 160;
@@ -5021,6 +5059,10 @@
     ]);
     VW = settings.viewport.width;
     VH = settings.viewport.height;
+    if (backCanvas && (backCanvas.width !== VW || backCanvas.height !== VH)) {
+      backCanvas.width = VW;
+      backCanvas.height = VH;
+    }
     TILE = settings.viewport.tileSize;
     MAP_W = settings.map.width;
     MAP_H = settings.map.height;

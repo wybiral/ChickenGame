@@ -49,8 +49,6 @@ canvas {
   border-radius: 10px;
   background: #8fd3ff;
   image-rendering: auto;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
 /* Overlay Screens */
