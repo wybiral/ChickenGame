@@ -6,7 +6,13 @@
   // 1. CONSTANTS & VIEWPORT
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
-  let ctx = canvas.getContext('2d', { alpha: false });
+  // On Firefox for Android (GeckoView), DrawTargetWebgl's GPU path-atlas blitter can
+  // flicker around animated vector objects; willReadFrequently uses software Skia instead.
+  const isAndroidGecko = /Android/i.test(navigator.userAgent) && /Gecko\/\d/i.test(navigator.userAgent);
+  let ctx = canvas.getContext('2d', isAndroidGecko
+    ? { alpha: false, willReadFrequently: true }
+    : { alpha: false }
+  );
   let VW = 960;
   let VH = 540;
   let TILE = 40;
@@ -4689,20 +4695,26 @@
     }
   });
 
+  const pauseBtn = document.getElementById('btn-pause');
+  const restartBtn = document.getElementById('btn-restart');
+  const specBtn = document.getElementById('touch-special');
+  let lastHudKey = '';
+
   function updateHudControls() {
     const inLevel = state === 'playing' || state === 'paused';
-    const pauseBtn = document.getElementById('btn-pause');
-    const restartBtn = document.getElementById('btn-restart');
+    const showTouch = Boolean(touchControlsEl && isTouchDevice && (state === 'playing' || state === 'map'));
+    const ch = showTouch && state === 'playing' ? getActiveChicken() : null;
+    const hasActiveSpecial = Boolean(ch && (ch.hasOuuuh || ch.hasCrow));
+    const hudKey = `${inLevel ? 1 : 0}${showTouch ? 1 : 0}${hasActiveSpecial ? 1 : 0}`;
+    if (hudKey === lastHudKey) return;
+    lastHudKey = hudKey;
+
     if (pauseBtn) pauseBtn.style.display = inLevel ? 'flex' : 'none';
     if (restartBtn) restartBtn.style.display = inLevel ? 'flex' : 'none';
     if (touchControlsEl) {
-      const showTouch = isTouchDevice && (state === 'playing' || state === 'map');
       touchControlsEl.classList.toggle('visible', showTouch);
       if (!showTouch && stickTouchId !== null) resetStick();
-      const specBtn = document.getElementById('touch-special');
       if (specBtn && showTouch) {
-        const ch = getActiveChicken();
-        const hasActiveSpecial = state === 'playing' && ch && (ch.hasOuuuh || ch.hasCrow);
         specBtn.style.display = hasActiveSpecial ? 'flex' : 'none';
       }
     }
