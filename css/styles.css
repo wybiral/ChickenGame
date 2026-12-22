@@ -364,7 +364,7 @@ button.btn.slate {
   right: 12px;
   display: flex;
   gap: 6px;
-  z-index: 10;
+  z-index: 30;
 }
 
 .icon-btn {
@@ -621,4 +621,141 @@ body.pseudo-fullscreen #game-wrap {
   0%, 20% { transform: rotate(0deg); }
   50%, 80% { transform: rotate(-90deg); }
   100% { transform: rotate(0deg); }
+}
+
+/* Sound Settings Modal */
+#overlay-sound {
+  z-index: 25;
+  background: rgba(22, 29, 24, 0.52);
+}
+
+.sound-card {
+  width: min(440px, 90vw);
+}
+
+.sound-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 18px;
+  text-align: left;
+}
+
+.sound-row {
+  background: rgba(255, 255, 255, 0.78);
+  border: 2.5px solid #cfa973;
+  border-radius: 14px;
+  padding: 10px 14px 12px;
+}
+
+.sound-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sound-row-head label {
+  flex: 1;
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #2f1b0f;
+}
+
+.sound-val {
+  min-width: 44px;
+  text-align: right;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #6b4628;
+}
+
+.sound-mute-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2.5px solid #2f1b0f;
+  background: #fff8e7;
+  color: #2f1b0f;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #2f1b0f;
+  flex-shrink: 0;
+}
+
+.sound-mute-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2f1b0f;
+}
+
+.sound-mute-btn.muted {
+  background: #e5d8c5;
+  opacity: 0.75;
+}
+
+.sound-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #e6d2ae;
+  border: 2px solid #2f1b0f;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+
+.sound-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066 0%, #f5b63b 100%);
+  border: 3px solid #2f1b0f;
+  box-shadow: 0 2px 0 rgba(47, 27, 15, 0.75);
+  cursor: pointer;
+}
+
+.sound-slider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066 0%, #f5b63b 100%);
+  border: 3px solid #2f1b0f;
+  box-shadow: 0 2px 0 rgba(47, 27, 15, 0.75);
+  cursor: pointer;
+}
+
+.sound-slider:focus-visible {
+  outline: 3px solid #ffd54f;
+  outline-offset: 4px;
+}
+
+@media (max-height: 450px) {
+  .sound-card {
+    padding: 14px 18px 14px;
+  }
+  .sound-card h1 {
+    font-size: 1.55rem !important;
+  }
+  .sound-card .subtitle {
+    margin: 2px 0 8px;
+    font-size: 0.85rem;
+  }
+  .sound-controls {
+    gap: 8px;
+    margin: 8px 0 10px;
+  }
+  .sound-row {
+    padding: 7px 12px 9px;
+  }
+  .sound-row-head {
+    margin-bottom: 5px;
+  }
 }

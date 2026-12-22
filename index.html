@@ -13,7 +13,7 @@
 
     <div id="hud-controls">
       <div class="icon-btn" id="pad-indicator" title="USB Controller Connected" style="display:none;width:auto;padding:0 9px;font-size:0.8rem;gap:4px;cursor:default;">🎮</div>
-      <button class="icon-btn" id="btn-mute" title="Toggle Sound (M)">🔊</button>
+      <button class="icon-btn" id="btn-mute" title="Sound Settings (M)" aria-label="Sound Settings">🔊</button>
       <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
       <button class="icon-btn" id="btn-pause" title="Pause (P)" style="display:none;">⏸</button>
       <button class="icon-btn" id="btn-restart" title="Restart Level (R)" style="display:none;">↺</button>
@@ -129,6 +129,35 @@
           <button class="btn" id="btn-retry">Try Again</button>
           <button class="btn amber" id="btn-go-map">World Map</button>
           <button class="btn slate" id="btn-go-title">Title</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Settings Overlay -->
+    <div class="overlay" id="overlay-sound" role="dialog" aria-modal="true" aria-label="Sound Settings">
+      <div class="card sound-card">
+        <h1 style="font-size:2rem;">Sound</h1>
+        <div class="subtitle">Adjust music and sound effects independently.</div>
+        <div class="sound-controls">
+          <div class="sound-row">
+            <div class="sound-row-head">
+              <button type="button" class="sound-mute-btn" id="btn-toggle-music" title="Mute / Unmute Music" aria-label="Toggle Music">🎵</button>
+              <label for="slider-music">Music</label>
+              <span class="sound-val" id="val-music">35%</span>
+            </div>
+            <input type="range" class="sound-slider" id="slider-music" min="0" max="100" step="1" value="35" />
+          </div>
+          <div class="sound-row">
+            <div class="sound-row-head">
+              <button type="button" class="sound-mute-btn" id="btn-toggle-sfx" title="Mute / Unmute Sound Effects" aria-label="Toggle Sound Effects">🔔</button>
+              <label for="slider-sfx">Sound Effects</label>
+              <span class="sound-val" id="val-sfx">100%</span>
+            </div>
+            <input type="range" class="sound-slider" id="slider-sfx" min="0" max="100" step="1" value="100" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="btn-sound-close">Done</button>
         </div>
       </div>
     </div>

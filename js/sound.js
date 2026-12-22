@@ -5,12 +5,17 @@
 class SoundFX {
   constructor() {
     this.ctx = null;
-    this.muted = false;
     this.pecanCombo = 0;
     this.lastPecanTime = 0;
 
-    // Background music state
+    // Independent volume state (0..1), persisted to localStorage
     this.musicVolume = 0.35;
+    this.sfxVolume = 1.0;
+    this.lastMusicVolume = 0.35;
+    this.lastSfxVolume = 1.0;
+    this._loadPreferences();
+
+    // Background music state
     this.musicTracks = new Map();
     this.musicAudio = null;
     this.musicSrc = null;
@@ -27,6 +32,33 @@ class SoundFX {
     }
   }
 
+  _loadPreferences() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      const raw = localStorage.getItem('pecanRunAudio');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (typeof saved.musicVolume === 'number' && Number.isFinite(saved.musicVolume)) {
+        this.musicVolume = Math.max(0, Math.min(1, saved.musicVolume));
+        if (this.musicVolume > 0) this.lastMusicVolume = this.musicVolume;
+      }
+      if (typeof saved.sfxVolume === 'number' && Number.isFinite(saved.sfxVolume)) {
+        this.sfxVolume = Math.max(0, Math.min(1, saved.sfxVolume));
+        if (this.sfxVolume > 0) this.lastSfxVolume = this.sfxVolume;
+      }
+    } catch {}
+  }
+
+  _savePreferences() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem('pecanRunAudio', JSON.stringify({
+        musicVolume: this.musicVolume,
+        sfxVolume: this.sfxVolume
+      }));
+    } catch {}
+  }
+
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -40,10 +72,47 @@ class SoundFX {
     }
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
+  isMuted() {
+    return this.musicVolume <= 0 && this.sfxVolume <= 0;
+  }
+
+  setMusicVolume(vol) {
+    const v = Math.max(0, Math.min(1, Number(vol) || 0));
+    this.musicVolume = v;
+    if (v > 0) this.lastMusicVolume = v;
+    for (const audio of this.musicTracks.values()) {
+      audio.volume = v;
+    }
+    this._savePreferences();
     this._syncMusicPlayback();
-    return this.muted;
+    return this.musicVolume;
+  }
+
+  setSfxVolume(vol) {
+    const v = Math.max(0, Math.min(1, Number(vol) || 0));
+    this.sfxVolume = v;
+    if (v > 0) this.lastSfxVolume = v;
+    this._savePreferences();
+    return this.sfxVolume;
+  }
+
+  toggleMusicMute() {
+    if (this.musicVolume > 0) {
+      return this.setMusicVolume(0);
+    }
+    return this.setMusicVolume(this.lastMusicVolume > 0 ? this.lastMusicVolume : 0.35);
+  }
+
+  toggleSfxMute() {
+    if (this.sfxVolume > 0) {
+      return this.setSfxVolume(0);
+    }
+    return this.setSfxVolume(this.lastSfxVolume > 0 ? this.lastSfxVolume : 1.0);
+  }
+
+  previewSfx() {
+    this.unlock();
+    this.tone(620, 880, 0.08, 'triangle', 0.11);
   }
 
   _getMusicTrack(src) {
@@ -61,10 +130,11 @@ class SoundFX {
   _syncMusicPlayback() {
     const audio = this.musicAudio;
     if (!audio) return;
+    const musicMuted = this.musicVolume <= 0;
     audio.volume = this.musicVolume;
-    audio.muted = this.muted;
+    audio.muted = musicMuted;
 
-    if (!this.musicWanted || this.musicPaused || this.muted || this.tabHidden) {
+    if (!this.musicWanted || this.musicPaused || musicMuted || this.tabHidden) {
       audio.pause();
       return;
     }
@@ -79,7 +149,7 @@ class SoundFX {
       playPromise.then(() => {
         if (this.musicAudio === audio) {
           this.musicPendingUnlock = false;
-          if (!this.musicWanted || this.musicPaused || this.muted || this.tabHidden) {
+          if (!this.musicWanted || this.musicPaused || this.musicVolume <= 0 || this.tabHidden) {
             audio.pause();
           }
         }
@@ -87,7 +157,7 @@ class SoundFX {
         if (
           err && err.name === 'NotAllowedError' &&
           this.musicAudio === audio &&
-          this.musicWanted && !this.musicPaused && !this.muted && !this.tabHidden
+          this.musicWanted && !this.musicPaused && this.musicVolume > 0 && !this.tabHidden
         ) {
           this.musicPendingUnlock = true;
         }
@@ -141,7 +211,8 @@ class SoundFX {
   }
 
   tone(freq, endFreq, duration, type = 'triangle', gainVal = 0.14, delay = 0) {
-    if (this.muted || !this.ctx) return;
+    if (this.sfxVolume <= 0 || !this.ctx) return;
+    const scaledGain = Math.max(0.0001, gainVal * this.sfxVolume);
     const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -151,7 +222,7 @@ class SoundFX {
       osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
     }
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+    gain.gain.linearRampToValueAtTime(scaledGain, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
     gain.connect(this.ctx.destination);
@@ -160,7 +231,8 @@ class SoundFX {
   }
 
   noise(duration = 0.1, gainVal = 0.06, delay = 0) {
-    if (this.muted || !this.ctx) return;
+    if (this.sfxVolume <= 0 || !this.ctx) return;
+    const scaledGain = Math.max(0.0001, gainVal * this.sfxVolume);
     const bufferSize = Math.floor(this.ctx.sampleRate * duration);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -172,7 +244,7 @@ class SoundFX {
     filter.frequency.value = 1800;
     const gain = this.ctx.createGain();
     const now = this.ctx.currentTime + delay;
-    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.setValueAtTime(scaledGain, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     src.connect(filter);
     filter.connect(gain);
