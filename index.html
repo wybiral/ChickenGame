@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Pecan Run — A Backyard Chicken Platformer</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -144,6 +145,20 @@
       <div class="touch-group touch-actions">
         <button class="touch-btn special" id="touch-special" aria-label="Special Ability">★</button>
         <button class="touch-btn jump" id="touch-jump" aria-label="Jump">A</button>
+      </div>
+    </div>
+
+    <!-- Portrait Orientation Blocker (Mobile) -->
+    <div id="rotate-overlay" role="dialog" aria-modal="true" aria-label="Rotate device to landscape">
+      <div class="card rotate-card">
+        <div class="rotate-icon" aria-hidden="true">
+          <div class="rotate-phone"></div>
+        </div>
+        <h1>Rotate to Landscape</h1>
+        <div class="subtitle">Turn your device sideways to play Pecan Run.</div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-lock-landscape" style="display:none;">⛶ Lock Landscape</button>
+        </div>
       </div>
     </div>
   </div>

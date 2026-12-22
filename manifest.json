@@ -1,0 +1,9 @@
+{
+  "name": "Pecan Run — A Backyard Chicken Platformer",
+  "short_name": "Pecan Run",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b241d",
+  "theme_color": "#1b241d"
+}
