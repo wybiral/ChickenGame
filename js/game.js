@@ -462,26 +462,29 @@
 
   function handleTouchEvent(e) {
     if (!touchControlsEl || !touchControlsEl.classList.contains('visible')) return;
+    if (e.target && e.target.closest && e.target.closest('#hud-controls, .overlay.active, #rotate-overlay')) return;
     const activeSet = new Set();
     let hitAnyControl = false;
     let stickStillDown = false;
-    const padPx = 10;
+    const padPx = 24;
 
-    // 1. Update virtual circular thumbstick (tracks its own finger ID!)
+    // 1. Update virtual circular thumbstick (tracks its own finger ID with generous grab radius!)
     if (touchStickEl) {
       const sr = touchStickEl.getBoundingClientRect();
       const scx = sr.left + sr.width / 2;
       const scy = sr.top + sr.height / 2;
       const maxR = Math.max(24, sr.width * 0.34);
+      const grabR = sr.width * 0.85;
 
       for (let i = 0; i < e.touches.length; i++) {
         const t = e.touches[i];
+        if (t.target && t.target.closest && t.target.closest('#hud-controls')) continue;
         if (stickTouchId !== null && t.identifier === stickTouchId) {
           stickStillDown = true;
           hitAnyControl = true;
           setStickOutput(t.clientX - scx, t.clientY - scy, maxR);
         } else if (stickTouchId === null && e.type === 'touchstart') {
-          if (Math.hypot(t.clientX - scx, t.clientY - scy) <= sr.width * 0.62) {
+          if (Math.hypot(t.clientX - scx, t.clientY - scy) <= grabR) {
             stickTouchId = t.identifier;
             stickStillDown = true;
             hitAnyControl = true;
@@ -495,24 +498,30 @@
       }
     }
 
-    // 2. Check all remaining active fingers against the right-side action buttons
+    // 2. Check all remaining active fingers against right-side action buttons (generous circular hitboxes)
     for (let i = 0; i < e.touches.length; i++) {
       const t = e.touches[i];
       if (t.identifier === stickTouchId) continue;
+      if (t.target && t.target.closest && t.target.closest('#hud-controls')) continue;
+      let bestKey = null;
+      let bestDist = Infinity;
       for (const item of touchButtonMap) {
         const el = document.getElementById(item.id);
         if (!el || el.style.display === 'none') continue;
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
-        if (
-          t.clientX >= r.left - padPx &&
-          t.clientX <= r.right + padPx &&
-          t.clientY >= r.top - padPx &&
-          t.clientY <= r.bottom + padPx
-        ) {
-          activeSet.add(item.key);
-          hitAnyControl = true;
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const hitR = Math.max(r.width, r.height) / 2 + padPx;
+        const dist = Math.hypot(t.clientX - cx, t.clientY - cy);
+        if (dist <= hitR && dist < bestDist) {
+          bestDist = dist;
+          bestKey = item.key;
         }
+      }
+      if (bestKey) {
+        activeSet.add(bestKey);
+        hitAnyControl = true;
       }
     }
 
@@ -523,11 +532,12 @@
     }
   }
 
-  if (touchControlsEl) {
-    touchControlsEl.addEventListener('touchstart', handleTouchEvent, { passive: false });
-    touchControlsEl.addEventListener('touchmove', handleTouchEvent, { passive: false });
-    touchControlsEl.addEventListener('touchend', handleTouchEvent, { passive: false });
-    touchControlsEl.addEventListener('touchcancel', handleTouchEvent, { passive: false });
+  const touchSurfaceEl = document.getElementById('game-wrap') || touchControlsEl;
+  if (touchSurfaceEl) {
+    touchSurfaceEl.addEventListener('touchstart', handleTouchEvent, { passive: false });
+    touchSurfaceEl.addEventListener('touchmove', handleTouchEvent, { passive: false });
+    touchSurfaceEl.addEventListener('touchend', handleTouchEvent, { passive: false });
+    touchSurfaceEl.addEventListener('touchcancel', handleTouchEvent, { passive: false });
   }
   // Fallback mouse drag for testing thumbstick & action buttons on desktop DevTools
   if (touchStickEl) {
@@ -538,12 +548,12 @@
       mouseStick = true;
       touchStickEl.classList.add('active');
       const sr = touchStickEl.getBoundingClientRect();
-      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), sr.width * 0.34);
+      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), Math.max(24, sr.width * 0.34));
     });
     window.addEventListener('mousemove', (e) => {
       if (!mouseStick) return;
       const sr = touchStickEl.getBoundingClientRect();
-      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), sr.width * 0.34);
+      setStickOutput(e.clientX - (sr.left + sr.width / 2), e.clientY - (sr.top + sr.height / 2), Math.max(24, sr.width * 0.34));
     });
     window.addEventListener('mouseup', () => {
       if (!mouseStick) return;
