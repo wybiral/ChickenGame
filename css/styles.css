@@ -388,6 +388,17 @@ button.btn.slate {
   box-shadow: 0 1px 0 rgba(47, 27, 15, 0.85);
 }
 
+.icon-btn svg.hud-svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 /* Fullscreen & pseudo-fullscreen fallback */
 #game-wrap:fullscreen canvas,
 #game-wrap:-moz-full-screen canvas,
@@ -546,6 +557,10 @@ body.pseudo-fullscreen #game-wrap {
     width: 44px;
     height: 44px;
     font-size: 1.1rem;
+  }
+  .icon-btn svg.hud-svg {
+    width: 24px;
+    height: 24px;
   }
 }
 
