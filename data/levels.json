@@ -1377,8 +1377,16 @@
         "amp": 20
       },
       {
+        "type": "armadillo",
+        "x": 60,
+        "y": 31,
+        "minX": 58,
+        "maxX": 67,
+        "speed": 68
+      },
+      {
         "type": "squirrel",
-        "x": 63,
+        "x": 64,
         "y": 31,
         "minX": 59,
         "maxX": 67
@@ -1389,6 +1397,13 @@
         "y": 31,
         "minX": 71,
         "maxX": 77
+      },
+      {
+        "type": "squirrel",
+        "x": 83,
+        "y": 31,
+        "minX": 80,
+        "maxX": 87
       },
       {
         "type": "grackle",
@@ -1407,18 +1422,33 @@
         "amp": 16
       },
       {
+        "type": "armadillo",
+        "x": 104,
+        "y": 25,
+        "minX": 101,
+        "maxX": 115,
+        "speed": 70
+      },
+      {
         "type": "squirrel",
-        "x": 108,
+        "x": 110,
         "y": 25,
         "minX": 102,
         "maxX": 115
       },
       {
         "type": "squirrel",
-        "x": 124,
+        "x": 122,
         "y": 25,
         "minX": 119,
         "maxX": 131
+      },
+      {
+        "type": "squirrel",
+        "x": 128,
+        "y": 25,
+        "minX": 119,
+        "maxX": 134
       },
       {
         "type": "squirrel",
@@ -2011,6 +2041,14 @@
         "speed": 92
       },
       {
+        "type": "armadillo",
+        "x": 41,
+        "y": 29,
+        "minX": 39,
+        "maxX": 45,
+        "speed": 70
+      },
+      {
         "type": "squirrel",
         "x": 53,
         "y": 29,
@@ -2050,18 +2088,34 @@
         "speed": 96
       },
       {
+        "type": "armadillo",
+        "x": 102,
+        "y": 28,
+        "minX": 99,
+        "maxX": 114,
+        "speed": 72
+      },
+      {
         "type": "squirrel",
-        "x": 106,
+        "x": 109,
         "y": 28,
         "minX": 100,
         "maxX": 114
       },
       {
         "type": "squirrel",
-        "x": 123,
+        "x": 122,
         "y": 28,
         "minX": 119,
         "maxX": 129
+      },
+      {
+        "type": "raccoon",
+        "x": 127,
+        "y": 28,
+        "minX": 119,
+        "maxX": 131,
+        "speed": 94
       },
       {
         "type": "grackle",
@@ -2810,12 +2864,27 @@
         "maxX": 53
       },
       {
+        "type": "armadillo",
+        "x": 59,
+        "y": 35,
+        "minX": 55,
+        "maxX": 63,
+        "speed": 72
+      },
+      {
         "type": "raccoon",
         "x": 70,
         "y": 35,
         "minX": 67,
         "maxX": 75,
         "speed": 96
+      },
+      {
+        "type": "squirrel",
+        "x": 81,
+        "y": 35,
+        "minX": 78,
+        "maxX": 86
       },
       {
         "type": "grackle",
@@ -2842,19 +2911,34 @@
         "amp": 20
       },
       {
+        "type": "armadillo",
+        "x": 115,
+        "y": 30,
+        "minX": 113,
+        "maxX": 125,
+        "speed": 72
+      },
+      {
         "type": "squirrel",
-        "x": 119,
+        "x": 121,
         "y": 30,
         "minX": 113,
         "maxX": 125
       },
       {
         "type": "raccoon",
-        "x": 134,
+        "x": 133,
         "y": 30,
         "minX": 130,
-        "maxX": 140,
+        "maxX": 141,
         "speed": 98
+      },
+      {
+        "type": "squirrel",
+        "x": 139,
+        "y": 30,
+        "minX": 130,
+        "maxX": 143
       },
       {
         "type": "squirrel",
@@ -3525,8 +3609,16 @@
         "speed": 102
       },
       {
+        "type": "armadillo",
+        "x": 41,
+        "y": 31,
+        "minX": 38,
+        "maxX": 51,
+        "speed": 74
+      },
+      {
         "type": "squirrel",
-        "x": 45,
+        "x": 47,
         "y": 31,
         "minX": 39,
         "maxX": 51
@@ -3538,6 +3630,13 @@
         "minX": 56,
         "maxX": 66,
         "speed": 104
+      },
+      {
+        "type": "squirrel",
+        "x": 70,
+        "y": 31,
+        "minX": 66,
+        "maxX": 75
       },
       {
         "type": "grackle",
@@ -3586,8 +3685,16 @@
         "amp": 20
       },
       {
+        "type": "armadillo",
+        "x": 112,
+        "y": 25,
+        "minX": 109,
+        "maxX": 125,
+        "speed": 74
+      },
+      {
         "type": "squirrel",
-        "x": 117,
+        "x": 119,
         "y": 25,
         "minX": 110,
         "maxX": 125
@@ -3599,6 +3706,13 @@
         "minX": 130,
         "maxX": 140,
         "speed": 106
+      },
+      {
+        "type": "squirrel",
+        "x": 138,
+        "y": 25,
+        "minX": 130,
+        "maxX": 141
       }
     ]
   },
@@ -4287,11 +4401,35 @@
         "amp": 20
       },
       {
-        "type": "squirrel",
-        "x": 117,
+        "type": "armadillo",
+        "x": 113,
         "y": 31,
         "minX": 111,
-        "maxX": 124
+        "maxX": 128,
+        "speed": 74
+      },
+      {
+        "type": "squirrel",
+        "x": 119,
+        "y": 31,
+        "minX": 111,
+        "maxX": 128
+      },
+      {
+        "type": "raccoon",
+        "x": 126,
+        "y": 31,
+        "minX": 115,
+        "maxX": 130,
+        "speed": 104
+      },
+      {
+        "type": "armadillo",
+        "x": 138,
+        "y": 22,
+        "minX": 135,
+        "maxX": 142,
+        "speed": 74
       },
       {
         "type": "raccoon",
@@ -4307,6 +4445,14 @@
         "y": 22,
         "minX": 158,
         "maxX": 166
+      },
+      {
+        "type": "raccoon",
+        "x": 164,
+        "y": 22,
+        "minX": 158,
+        "maxX": 167,
+        "speed": 104
       },
       {
         "type": "grackle",
@@ -4958,8 +5104,16 @@
         "amp": 20
       },
       {
+        "type": "armadillo",
+        "x": 98,
+        "y": 27,
+        "minX": 96,
+        "maxX": 114,
+        "speed": 74
+      },
+      {
         "type": "squirrel",
-        "x": 106,
+        "x": 107,
         "y": 27,
         "minX": 98,
         "maxX": 114,
@@ -4972,6 +5126,14 @@
         "minX": 119,
         "maxX": 129,
         "speed": 104
+      },
+      {
+        "type": "squirrel",
+        "x": 128,
+        "y": 27,
+        "minX": 119,
+        "maxX": 130,
+        "speed": 94
       },
       {
         "type": "squirrel",
@@ -5760,12 +5922,28 @@
         "speed": 102
       },
       {
+        "type": "armadillo",
+        "x": 60,
+        "y": 35,
+        "minX": 56,
+        "maxX": 67,
+        "speed": 74
+      },
+      {
         "type": "squirrel",
-        "x": 76,
+        "x": 74,
+        "y": 35,
+        "minX": 71,
+        "maxX": 82,
+        "speed": 94
+      },
+      {
+        "type": "raccoon",
+        "x": 80,
         "y": 35,
         "minX": 72,
-        "maxX": 83,
-        "speed": 94
+        "maxX": 85,
+        "speed": 102
       },
       {
         "type": "grackle",
@@ -5792,6 +5970,14 @@
         "amp": 20
       },
       {
+        "type": "armadillo",
+        "x": 142,
+        "y": 24,
+        "minX": 140,
+        "maxX": 153,
+        "speed": 76
+      },
+      {
         "type": "raccoon",
         "x": 149,
         "y": 24,
@@ -5801,7 +5987,15 @@
       },
       {
         "type": "squirrel",
-        "x": 166,
+        "x": 162,
+        "y": 29,
+        "minX": 158,
+        "maxX": 168,
+        "speed": 96
+      },
+      {
+        "type": "squirrel",
+        "x": 167,
         "y": 29,
         "minX": 160,
         "maxX": 169,
@@ -6433,35 +6627,67 @@
     "enemies": [
       {
         "type": "armadillo",
-        "x": 15,
+        "x": 11,
         "y": 32,
-        "minX": 9,
+        "minX": 8,
         "maxX": 20,
         "speed": 68
       },
       {
+        "type": "squirrel",
+        "x": 17,
+        "y": 32,
+        "minX": 10,
+        "maxX": 20,
+        "speed": 90
+      },
+      {
         "type": "armadillo",
+        "x": 25,
+        "y": 30,
+        "minX": 23,
+        "maxX": 27,
+        "speed": 74
+      },
+      {
+        "type": "raccoon",
         "x": 34,
         "y": 30,
         "minX": 31,
         "maxX": 38,
+        "speed": 106
+      },
+      {
+        "type": "armadillo",
+        "x": 44,
+        "y": 31,
+        "minX": 42,
+        "maxX": 57,
         "speed": 74
       },
       {
         "type": "squirrel",
-        "x": 49,
+        "x": 51,
         "y": 31,
         "minX": 43,
-        "maxX": 56,
+        "maxX": 57,
         "speed": 92
       },
       {
-        "type": "armadillo",
-        "x": 66,
+        "type": "raccoon",
+        "x": 64,
         "y": 31,
         "minX": 61,
-        "maxX": 74,
-        "speed": 74
+        "maxX": 75,
+        "speed": 106
+      },
+      {
+        "type": "squirrel",
+        "x": 71,
+        "y": 31,
+        "minX": 61,
+        "maxX": 77,
+        "speed": 94
       },
       {
         "type": "grackle",
@@ -6481,11 +6707,19 @@
       },
       {
         "type": "armadillo",
-        "x": 121,
+        "x": 117,
         "y": 15,
         "minX": 115,
         "maxX": 127,
         "speed": 76
+      },
+      {
+        "type": "squirrel",
+        "x": 124,
+        "y": 15,
+        "minX": 116,
+        "maxX": 128,
+        "speed": 94
       },
       {
         "type": "grackle",
@@ -6497,19 +6731,35 @@
       },
       {
         "type": "armadillo",
-        "x": 107,
+        "x": 103,
         "y": 27,
-        "minX": 100,
+        "minX": 99,
         "maxX": 115,
         "speed": 74
       },
       {
+        "type": "squirrel",
+        "x": 110,
+        "y": 27,
+        "minX": 100,
+        "maxX": 115,
+        "speed": 94
+      },
+      {
         "type": "raccoon",
-        "x": 125,
+        "x": 123,
         "y": 27,
         "minX": 120,
-        "maxX": 131,
+        "maxX": 133,
         "speed": 108
+      },
+      {
+        "type": "squirrel",
+        "x": 131,
+        "y": 27,
+        "minX": 121,
+        "maxX": 136,
+        "speed": 94
       },
       {
         "type": "squirrel",
@@ -7274,19 +7524,43 @@
     "enemies": [
       {
         "type": "armadillo",
-        "x": 14,
+        "x": 10,
         "y": 38,
         "minX": 8,
         "maxX": 19,
         "speed": 72
       },
       {
+        "type": "squirrel",
+        "x": 16,
+        "y": 38,
+        "minX": 9,
+        "maxX": 19,
+        "speed": 92
+      },
+      {
         "type": "armadillo",
-        "x": 33,
+        "x": 24,
+        "y": 36,
+        "minX": 22,
+        "maxX": 25,
+        "speed": 76
+      },
+      {
+        "type": "raccoon",
+        "x": 31,
         "y": 36,
         "minX": 29,
         "maxX": 37,
-        "speed": 76
+        "speed": 108
+      },
+      {
+        "type": "squirrel",
+        "x": 35,
+        "y": 36,
+        "minX": 29,
+        "maxX": 37,
+        "speed": 94
       },
       {
         "type": "grackle",
@@ -7295,6 +7569,14 @@
         "range": 5,
         "speed": 144,
         "amp": 22
+      },
+      {
+        "type": "armadillo",
+        "x": 50,
+        "y": 31,
+        "minX": 48,
+        "maxX": 53,
+        "speed": 76
       },
       {
         "type": "raccoon",
@@ -7306,11 +7588,19 @@
       },
       {
         "type": "armadillo",
-        "x": 82,
+        "x": 78,
         "y": 28,
         "minX": 76,
         "maxX": 87,
         "speed": 78
+      },
+      {
+        "type": "squirrel",
+        "x": 84,
+        "y": 28,
+        "minX": 76,
+        "maxX": 88,
+        "speed": 96
       },
       {
         "type": "grackle",
@@ -7329,8 +7619,16 @@
         "speed": 96
       },
       {
+        "type": "armadillo",
+        "x": 118,
+        "y": 26,
+        "minX": 116,
+        "maxX": 128,
+        "speed": 78
+      },
+      {
         "type": "raccoon",
-        "x": 122,
+        "x": 124,
         "y": 26,
         "minX": 117,
         "maxX": 128,
@@ -7346,15 +7644,31 @@
       },
       {
         "type": "armadillo",
-        "x": 116,
+        "x": 112,
         "y": 36,
         "minX": 109,
-        "maxX": 122,
+        "maxX": 123,
         "speed": 78
       },
       {
+        "type": "squirrel",
+        "x": 118,
+        "y": 36,
+        "minX": 109,
+        "maxX": 123,
+        "speed": 96
+      },
+      {
+        "type": "raccoon",
+        "x": 130,
+        "y": 36,
+        "minX": 127,
+        "maxX": 138,
+        "speed": 110
+      },
+      {
         "type": "armadillo",
-        "x": 132,
+        "x": 135,
         "y": 36,
         "minX": 127,
         "maxX": 138,
@@ -7362,7 +7676,23 @@
       },
       {
         "type": "armadillo",
-        "x": 155,
+        "x": 144,
+        "y": 34,
+        "minX": 142,
+        "maxX": 147,
+        "speed": 80
+      },
+      {
+        "type": "squirrel",
+        "x": 153,
+        "y": 34,
+        "minX": 151,
+        "maxX": 161,
+        "speed": 96
+      },
+      {
+        "type": "armadillo",
+        "x": 158,
         "y": 34,
         "minX": 151,
         "maxX": 161,
@@ -7375,6 +7705,14 @@
         "minX": 165,
         "maxX": 174,
         "speed": 112
+      },
+      {
+        "type": "squirrel",
+        "x": 172,
+        "y": 34,
+        "minX": 165,
+        "maxX": 175,
+        "speed": 96
       },
       {
         "type": "grackle",
