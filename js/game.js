@@ -799,7 +799,7 @@
   // 6b. SUPER MARIO WORLD-STYLE SCROLLING OVERWORLD MAP
   //     Nodes & winding paths generate dynamically from LEVEL_DEFS!
   // =========================================================================
-  let MAP_W = 2760;
+  let MAP_W = 3660;
   let MAP_H = 760;
   let MAP_NODE_PRESETS = [];
   const mapState = {
@@ -810,8 +810,8 @@
     walkT: 0,
     walkFrom: null,
     walkTo: null,
-    walkerX: 280,
-    walkerY: 440,
+    walkerX: 265,
+    walkerY: 465,
     facing: 1,
     hopPhase: 0,
     camX: 0,
@@ -821,13 +821,13 @@
   };
 
   function buildOverworldNodes() {
-    // Scenic handcrafted anchors for the first 3 themed regions,
-    // and auto-extended horizontally/vertically for any future Level 4+!
+    // Scenic handcrafted anchors for the themed regions,
+    // and auto-extended horizontally/vertically for any additional stages!
     const presets = MAP_NODE_PRESETS;
     mapState.nodes = LEVEL_DEFS.map((def, i) => {
       const pos = presets[i] || {
-        x: 290 + i * 545,
-        y: i % 2 === 0 ? 445 : 300
+        x: 265 + i * 345,
+        y: i % 2 === 0 ? 455 : 300
       };
       return {
         idx: i,
@@ -4279,7 +4279,7 @@
     // Subtle ocean wave ripples
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
     ctx.lineWidth = 3;
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 32; i++) {
       const wx = ((i * 190 + time * 14) % MAP_W);
       const wy = 40 + ((i * 83) % (MAP_H - 80));
       ctx.beginPath();
@@ -4310,66 +4310,66 @@
     ctx.roundRect(92, 117, MAP_W - 184, MAP_H - 234, 134);
     ctx.clip();
 
-    // Biome 1: Sunny Backyard meadow
+    // Biome 1: Sunny Backyard meadow (92..787)
     const b1 = ctx.createLinearGradient(0, 110, 0, MAP_H - 110);
     b1.addColorStop(0, '#78cf63');
     b1.addColorStop(1, '#58b14b');
     ctx.fillStyle = b1;
-    ctx.fillRect(80, 100, 560, MAP_H - 200);
+    ctx.fillRect(80, 100, 720, MAP_H - 200);
 
-    // Biome 2: Shady Pecan Grove (warm autumn amber/olive)
-    const b2 = ctx.createLinearGradient(560, 110, 1120, MAP_H - 110);
+    // Biome 2: Shady Pecan Grove (787..1482, warm autumn amber/olive)
+    const b2 = ctx.createLinearGradient(780, 110, 1485, MAP_H - 110);
     b2.addColorStop(0, '#d89b49');
     b2.addColorStop(0.5, '#b67d39');
     b2.addColorStop(1, '#8d6e35');
     ctx.fillStyle = b2;
-    ctx.fillRect(590, 100, 560, MAP_H - 200);
+    ctx.fillRect(787, 100, 710, MAP_H - 200);
 
-    // Biome 3: Twilight Alley & Rooftops
-    const b3 = ctx.createLinearGradient(1100, 110, 1650, MAP_H - 110);
+    // Biome 3: Twilight Alley & Rooftops (1482..2177)
+    const b3 = ctx.createLinearGradient(1480, 110, 2180, MAP_H - 110);
     b3.addColorStop(0, '#443c6b');
     b3.addColorStop(1, '#26254a');
     ctx.fillStyle = b3;
-    ctx.fillRect(1110, 100, 560, MAP_H - 200);
+    ctx.fillRect(1482, 100, 710, MAP_H - 200);
 
-    // Biome 4: Frosty Backyard (snowy winter wonderland)
-    const b4 = ctx.createLinearGradient(1650, 110, 2200, MAP_H - 110);
+    // Biome 4: Frosty Backyard (2177..2872, snowy winter wonderland)
+    const b4 = ctx.createLinearGradient(2175, 110, 2875, MAP_H - 110);
     b4.addColorStop(0, '#e3f4ff');
     b4.addColorStop(0.55, '#c7e5f7');
     b4.addColorStop(1, '#a9d3ed');
     ctx.fillStyle = b4;
-    ctx.fillRect(1660, 100, 560, MAP_H - 200);
+    ctx.fillRect(2177, 100, 710, MAP_H - 200);
 
-    // Biome 5: Sunbaked Desert (golden dunes & terracotta)
-    const b5 = ctx.createLinearGradient(2200, 110, MAP_W - 80, MAP_H - 110);
+    // Biome 5: Sunbaked Desert (2872..3568, golden dunes & terracotta)
+    const b5 = ctx.createLinearGradient(2870, 110, MAP_W - 80, MAP_H - 110);
     b5.addColorStop(0, '#f2c574');
     b5.addColorStop(0.55, '#df9c54');
     b5.addColorStop(1, '#c4753d');
     ctx.fillStyle = b5;
-    ctx.fillRect(2210, 100, MAP_W - 2200, MAP_H - 200);
+    ctx.fillRect(2872, 100, MAP_W - 2860, MAP_H - 200);
 
     // Soft rolling biome transitions
     ctx.fillStyle = 'rgba(120, 207, 99, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(590, 380, 75, 290, 0, 0, Math.PI * 2);
+    ctx.ellipse(787, 380, 82, 290, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(141, 110, 53, 0.5)';
     ctx.beginPath();
-    ctx.ellipse(1110, 380, 75, 290, 0, 0, Math.PI * 2);
+    ctx.ellipse(1482, 380, 82, 290, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(205, 232, 248, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(1660, 380, 75, 290, 0, 0, Math.PI * 2);
+    ctx.ellipse(2177, 380, 82, 290, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(232, 185, 106, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(2210, 380, 75, 290, 0, 0, Math.PI * 2);
+    ctx.ellipse(2872, 380, 82, 290, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Decorative Backyard Scenery (picket fence, garden pond, bushes)
     ctx.fillStyle = '#5ebce0';
     ctx.beginPath();
-    ctx.ellipse(455, 540, 82, 34, 0, 0, Math.PI * 2);
+    ctx.ellipse(565, 530, 88, 36, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.45)';
     ctx.lineWidth = 3;
@@ -4377,16 +4377,16 @@
 
     // Little white picket fence strip in Backyard biome
     ctx.fillStyle = '#fff9ec';
-    ctx.fillRect(150, 250, 220, 6);
-    for (let fx = 154; fx < 366; fx += 18) {
-      ctx.fillRect(fx, 236, 7, 24);
+    ctx.fillRect(195, 290, 210, 6);
+    for (let fx = 199; fx < 401; fx += 18) {
+      ctx.fillRect(fx, 276, 7, 24);
     }
 
-    // Scenic trees & autumn foliage
+    // Scenic trees & autumn foliage framing both nodes in Regions 1 & 2
     const trees = [
-      [180, 350, '#3e8c3f'], [220, 520, '#4ca347'], [430, 260, '#3c853b'], [500, 350, '#50ad4b'],
-      [690, 230, '#c96f2d'], [740, 480, '#e3963e'], [940, 210, '#d65d28'], [990, 490, '#c96f2d'],
-      [880, 430, '#e3963e'], [660, 410, '#a65726']
+      [175, 365, '#3e8c3f'], [220, 565, '#4ca347'], [425, 255, '#3c853b'], [700, 415, '#50ad4b'], [715, 240, '#3e8c3f'],
+      [855, 255, '#c96f2d'], [845, 520, '#e3963e'], [1095, 260, '#d65d28'], [1140, 525, '#c96f2d'],
+      [1390, 455, '#e3963e'], [1415, 245, '#a65726'], [1045, 380, '#d67e2c']
     ];
     for (const [tx, ty, col] of trees) {
       ctx.fillStyle = 'rgba(0,0,0,0.16)';
@@ -4405,7 +4405,7 @@
 
     // Scenic miniature rooftops & warm lit windows in Twilight biome
     const roofs = [
-      [1210, 220, 90, 70], [1390, 195, 110, 82], [1235, 505, 100, 72], [1430, 515, 95, 68]
+      [1555, 225, 95, 72], [1780, 210, 105, 80], [1775, 515, 110, 74], [2025, 495, 100, 72]
     ];
     for (const [rx, ry, rw, rh] of roofs) {
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -4420,16 +4420,15 @@
       ctx.fillRect(rx + 68, ry + 32, 14, 18);
     }
 
-    // Winding dirt paths connecting every level node
     // Scenic Winter icy pond & snowy pines
     ctx.fillStyle = '#9cd7f5';
     ctx.beginPath();
-    ctx.ellipse(1960, 525, 86, 32, 0, 0, Math.PI * 2);
+    ctx.ellipse(2650, 525, 92, 34, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 3;
     ctx.stroke();
-    const pines = [[1755, 235], [1815, 480], [2045, 225], [2105, 435], [1740, 385]];
+    const pines = [[2265, 255], [2245, 520], [2490, 250], [2495, 525], [2795, 240], [2805, 430]];
     for (const [px, py] of pines) {
       ctx.fillStyle = '#526f82';
       ctx.fillRect(px - 4, py + 8, 8, 16);
@@ -4450,7 +4449,7 @@
     }
 
     // Scenic Desert red-rock mesas & saguaro cacti
-    const mesas = [[2300, 210, 96, 52], [2500, 225, 110, 48], [2335, 525, 100, 44]];
+    const mesas = [[2950, 220, 98, 52], [3185, 215, 110, 50], [3170, 525, 104, 46]];
     for (const [mx, my, mw, mh] of mesas) {
       ctx.fillStyle = 'rgba(110, 50, 20, 0.2)';
       ctx.beginPath();
@@ -4467,7 +4466,7 @@
       ctx.fillStyle = '#d98a55';
       ctx.fillRect(mx + 14, my, mw - 28, 10);
     }
-    const cacti = [[2285, 360], [2425, 290], [2595, 340], [2540, 520]];
+    const cacti = [[2940, 380], [3155, 365], [3340, 495], [3485, 400]];
     for (const [cx, cy] of cacti) {
       ctx.fillStyle = '#4e7a3a';
       ctx.fillRect(cx - 4, cy - 22, 8, 36);
@@ -4477,6 +4476,7 @@
       ctx.fillRect(cx + 7, cy - 18, 5, 12);
     }
 
+    // Winding dirt paths connecting every level node
     for (let i = 0; i < mapState.nodes.length - 1; i++) {
       const a = mapState.nodes[i];
       const b = mapState.nodes[i + 1];
@@ -4516,11 +4516,11 @@
 
     // Region Signposts
     const signs = [
-      [290, 195, 'SUNNY BACKYARD'],
-      [830, 175, 'PECAN GROVE'],
-      [1370, 165, 'TWILIGHT ROOFTOPS'],
-      [1920, 175, 'FROSTY BACKYARD'],
-      [2470, 165, 'SUNBAKED DESERT']
+      [440, 215, 'SUNNY BACKYARD'],
+      [1135, 212, 'PECAN GROVE'],
+      [1830, 212, 'TWILIGHT ROOFTOPS'],
+      [2525, 212, 'FROSTY BACKYARD'],
+      [3220, 212, 'SUNBAKED DESERT']
     ];
     ctx.font = '900 13px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
@@ -4862,9 +4862,9 @@
     };
     const isFinal = currentLevelIdx >= LEVEL_DEFS.length - 1;
     state = 'clear';
-    document.getElementById('clear-title').textContent = isFinal ? 'You Beat the Backyard!' : 'Stage Clear!';
+    document.getElementById('clear-title').textContent = isFinal ? 'You Beat All Five Regions!' : 'Stage Clear!';
     document.getElementById('clear-subtitle').textContent = isFinal
-      ? 'All five backyard stages conquered — what a feathered legend!'
+      ? `All ${LEVEL_DEFS.length} stages across five regions conquered — what a feathered legend!`
       : `${level.code} ${level.name} complete!${newlyCleared && currentLevelIdx + 1 < LEVEL_DEFS.length ? ' New path unlocked!' : ''}`;
     document.getElementById('stat-pecans').textContent = `${pecansCollected} / ${level.totalPecans}`;
     document.getElementById('stat-colas').textContent = `${colasCollected} / ${level.totalColas}`;

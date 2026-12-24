@@ -242,6 +242,12 @@ button.btn.slate {
   color: #3d210f;
 }
 
+#overlay-levels .card {
+  width: min(860px, 95vw);
+  max-height: 92%;
+  overflow-y: auto;
+}
+
 #overlay-chicken .card {
   width: min(880px, 96vw);
 }
