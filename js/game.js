@@ -822,6 +822,11 @@
   let MAP_W = 4020;
   let MAP_H = 760;
   let MAP_NODE_PRESETS = [];
+  let THEME_MUSIC = 'audio/theme.mp3';
+
+  function playThemeMusic() {
+    sfx.playMusic(THEME_MUSIC, { restart: false });
+  }
   const mapState = {
     nodes: [],
     currentNode: 0,
@@ -902,7 +907,7 @@
       mapState.unlockFlashTimer = 1.8;
       sfx.checkpoint();
     }
-    sfx.stopMusic();
+    playThemeMusic();
     state = 'map';
     setOverlay(null);
   }
@@ -945,7 +950,7 @@
     const def = LEVEL_DEFS[idx];
     const sub = document.getElementById('chicken-stage-subtitle');
     if (sub && def) sub.textContent = `${def.code}  •  ${def.name}`;
-    sfx.stopMusic();
+    playThemeMusic();
     state = 'chicken';
     setOverlay('overlay-chicken');
     // Default highlight to whichever chicken the player last picked
@@ -5693,7 +5698,7 @@
   function setOverlay(activeId) {
     activeOverlayId = activeId;
     if (activeId === 'overlay-title') {
-      sfx.stopMusic();
+      playThemeMusic();
       const contBtn = document.getElementById('btn-continue');
       if (contBtn) contBtn.style.display = clearedLevels.size > 0 ? 'inline-block' : 'none';
       const playBtn = document.getElementById('btn-play');
@@ -6148,6 +6153,7 @@
     MAP_W = settings.map.width;
     MAP_H = settings.map.height;
     MAP_NODE_PRESETS = settings.map.nodePositions || [];
+    THEME_MUSIC = (settings.map && settings.map.music) || 'audio/theme.mp3';
     PHYSICS = settings.physics;
     THEMES = themes;
     CHICKENS = chickens;
@@ -6163,9 +6169,11 @@
 
   const urlParams = new URLSearchParams(window.location.search);
   const startCode = urlParams.get('level');
+  let startedDirectLevel = false;
   if (startCode) {
     const startIdx = LEVEL_DEFS.findIndex(d => d.code === startCode);
     if (startIdx >= 0) {
+      startedDirectLevel = true;
       for (let i = 0; i < startIdx; i++) clearedLevels.add(i);
       startLevel(startIdx, false);
       const startCol = parseFloat(urlParams.get('col'));
@@ -6179,6 +6187,9 @@
         cam.y = Math.max(0, Math.min(level.height - VH, player.y - VH * 0.55));
       }
     }
+  }
+  if (!startedDirectLevel) {
+    playThemeMusic();
   }
 
   let lastTs = performance.now();

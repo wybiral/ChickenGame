@@ -30,6 +30,20 @@ class SoundFX {
         this._syncMusicPlayback();
       });
     }
+
+    if (typeof window !== 'undefined') {
+      const unlockOnGesture = () => {
+        if (
+          this.musicPendingUnlock ||
+          (this.musicWanted && !this.musicPaused && this.musicVolume > 0 && !this.tabHidden && this.musicAudio && this.musicAudio.paused)
+        ) {
+          this.unlock();
+        }
+      };
+      window.addEventListener('pointerdown', unlockOnGesture, { capture: true, passive: true });
+      window.addEventListener('keydown', unlockOnGesture, { capture: true, passive: true });
+      window.addEventListener('click', unlockOnGesture, { capture: true, passive: true });
+    }
   }
 
   _loadPreferences() {
@@ -67,7 +81,10 @@ class SoundFX {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    if (this.musicPendingUnlock) {
+    if (
+      this.musicPendingUnlock ||
+      (this.musicWanted && !this.musicPaused && this.musicVolume > 0 && !this.tabHidden && this.musicAudio && this.musicAudio.paused)
+    ) {
       this._syncMusicPlayback();
     }
   }
