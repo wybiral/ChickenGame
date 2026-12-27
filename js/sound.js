@@ -182,7 +182,7 @@ class SoundFX {
     }
   }
 
-  playMusic(src, { restart = true } = {}) {
+  playMusic(src, { restart = true, fallback = null } = {}) {
     if (!src) {
       this.stopMusic();
       return;
@@ -193,6 +193,14 @@ class SoundFX {
       try { this.musicAudio.currentTime = 0; } catch {}
     }
     const audio = this._getMusicTrack(src);
+    if (fallback && !audio._fallbackBound) {
+      audio._fallbackBound = true;
+      audio.addEventListener('error', () => {
+        if (this.musicAudio === audio && this.musicWanted && fallback !== src) {
+          this.playMusic(fallback, { restart: true });
+        }
+      }, { once: true });
+    }
     this.musicAudio = audio;
     this.musicSrc = src;
     this.musicWanted = true;

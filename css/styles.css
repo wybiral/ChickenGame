@@ -237,6 +237,11 @@ button.btn.slate {
   color: #1e3a52;
 }
 
+.level-card.theme-blossom {
+  background: linear-gradient(180deg, #ffd1e3 0%, #fff0f6 100%);
+  color: #5c1f35;
+}
+
 .level-card.theme-desert {
   background: linear-gradient(180deg, #ffcf8c 0%, #d9824c 100%);
   color: #3d210f;
