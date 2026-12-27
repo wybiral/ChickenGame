@@ -117,8 +117,7 @@
     "hazardType": "bramble",
     "hasBlossoms": true,
     "isNight": false,
-    "music": "audio/blossom.mp3",
-    "musicFallback": "audio/grove.mp3"
+    "music": "audio/blossom.mp3"
   },
   "desert": {
     "id": "desert",
