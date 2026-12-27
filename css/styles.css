@@ -368,6 +368,107 @@ button.btn.slate {
   font-size: 0.94rem;
 }
 
+/* Grand Finale Victory Overlay (unobstructed center stage for canvas celebration) */
+#overlay-victory {
+  background: transparent;
+  backdrop-filter: none;
+  padding: clamp(8px, 2vh, 18px) clamp(10px, 2.5vw, 22px);
+}
+
+.victory-layout {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.victory-banner {
+  text-align: center;
+  padding: 8px 22px 10px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(22, 16, 48, 0.72) 0%, rgba(44, 24, 62, 0.56) 100%);
+  border: 2.5px solid rgba(255, 217, 94, 0.85);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 22px rgba(255, 217, 94, 0.35);
+}
+
+.victory-kicker {
+  font-size: clamp(0.68rem, 1.3vw, 0.85rem);
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #ffe066;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.victory-banner h1 {
+  margin: 2px 0 3px;
+  font-size: clamp(1.35rem, 3.6vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fff8dc;
+  text-shadow: 0 3px 0 #8a4b14, 0 0 18px rgba(255, 224, 102, 0.75);
+  line-height: 1.05;
+}
+
+.victory-sub {
+  font-size: clamp(0.76rem, 1.45vw, 0.96rem);
+  font-weight: 800;
+  color: #ffdce8;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.victory-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.94) 0%, rgba(247, 231, 198, 0.94) 100%);
+  border: 3px solid #3a2618;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(255, 217, 94, 0.5);
+  max-width: min(820px, 96vw);
+}
+
+.victory-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.vstat {
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #cfa973;
+  border-radius: 10px;
+  padding: 5px 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(0.74rem, 1.3vw, 0.88rem);
+  font-weight: 800;
+  color: #6b4628;
+}
+
+.vstat strong {
+  color: #2f1b0f;
+  font-weight: 900;
+}
+
+.victory-dock .btn-row {
+  margin-top: 0;
+  gap: 8px;
+}
+
+.victory-dock button.btn {
+  padding: 8px 18px;
+  font-size: clamp(0.84rem, 1.4vw, 0.96rem);
+}
+
 /* Compact floating HUD toolbar (top-right inside viewport) */
 #hud-controls {
   position: absolute;

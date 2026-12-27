@@ -338,6 +338,7 @@
     if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
       if (state === 'playing' || state === 'paused') togglePause();
       else if (state === 'chicken') openOverworldMap(mapState.currentNode);
+      else if (state === 'victory') openOverworldMap(currentLevelIdx);
       else if (state === 'levels' || state === 'map') {
         state = 'title';
         setOverlay('overlay-title');
@@ -785,6 +786,8 @@
       } else if (backJust) {
         if (state === 'chicken') {
           openOverworldMap(mapState.currentNode);
+        } else if (state === 'victory') {
+          openOverworldMap(currentLevelIdx);
         } else if (state === 'levels') {
           state = 'title';
           setOverlay('overlay-title');
@@ -1207,6 +1210,8 @@
         mapState.camY = panY;
       } else if (state === 'map') {
         updateOverworldMap(dt);
+      } else if (state === 'victory') {
+        updateVictoryScene(dt);
       }
       return;
     }
@@ -2020,6 +2025,11 @@
   }
 
   function render() {
+    if (state === 'victory') {
+      renderVictoryScene();
+      presentFrame();
+      return;
+    }
     if (state === 'map' || state === 'title' || state === 'chicken') {
       renderOverworldMap(state === 'title');
       if (state === 'chicken') drawChickenPreviews();
@@ -6733,6 +6743,631 @@
   }
 
   // =========================================================================
+  // 8c. GRAND FINALE VICTORY CELEBRATION SCENE
+  // =========================================================================
+  const victoryState = {
+    timer: 0,
+    confetti: [],
+    sparks: [],
+    crowRings: [],
+    flock: []
+  };
+
+  function initVictoryScene() {
+    victoryState.timer = 0;
+    victoryState.crowRings = [];
+
+    // Colorful fluttering confetti ribbons & cherry blossom petals
+    const confCols = ['#ff4d5a', '#ffe066', '#4be884', '#5cd6ff', '#ff9ec4', '#c084fc', '#fff5cc'];
+    victoryState.confetti = [];
+    for (let i = 0; i < 72; i++) {
+      victoryState.confetti.push({
+        x: Math.random() * VW,
+        y: Math.random() * VH,
+        vx: (Math.random() - 0.5) * 42,
+        vy: 38 + Math.random() * 58,
+        w: 5 + Math.random() * 6,
+        h: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 7,
+        color: confCols[i % confCols.length],
+        isPetal: i % 5 === 0
+      });
+    }
+
+    // Rising golden festival sparkles
+    victoryState.sparks = [];
+    for (let i = 0; i < 32; i++) {
+      victoryState.sparks.push({
+        x: Math.random() * VW,
+        y: 200 + Math.random() * (VH - 200),
+        vy: -18 - Math.random() * 28,
+        size: 1.8 + Math.random() * 2.6,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Arrange all 5 chickens on stage with the winning champion dead-center wearing the Golden Crown!
+    const allIds = ['salt', 'pepper', 'nutmeg', 'ginger', 'piquin'];
+    const heroId = CHICKENS[selectedChicken] ? selectedChicken : 'salt';
+    const others = allIds.filter(id => id !== heroId);
+    const lineup = [
+      { id: others[0], x: 255, facing: 1, phase: 0.4, isHero: false },
+      { id: others[1], x: 350, facing: 1, phase: 1.5, isHero: false },
+      { id: heroId,    x: 480, facing: 1, phase: 0.0, isHero: true },
+      { id: others[2], x: 610, facing: -1, phase: 2.3, isHero: false },
+      { id: others[3], x: 705, facing: -1, phase: 3.1, isHero: false }
+    ];
+    const groundY = 408;
+    victoryState.flock = lineup.map(slot => {
+      const def = CHICKENS[slot.id] || CHICKENS.salt;
+      return {
+        character: slot.id,
+        baseX: slot.x - def.w / 2,
+        groundY: slot.isHero ? groundY - 8 : groundY,
+        x: slot.x - def.w / 2,
+        y: (slot.isHero ? groundY - 8 : groundY) - def.h,
+        w: def.w,
+        h: def.h,
+        vx: 0,
+        vy: 0,
+        facing: slot.facing,
+        grounded: true,
+        runFrame: 0,
+        isFluttering: false,
+        invuln: 0,
+        ouuuhTimer: 0,
+        crowAnim: 0,
+        phase: slot.phase,
+        jumpCooldown: 0.35 + slot.phase * 0.45,
+        isHero: slot.isHero
+      };
+    });
+  }
+
+  function updateVictoryScene(dt) {
+    victoryState.timer += dt;
+
+    for (const c of victoryState.confetti) {
+      c.x += (c.vx + Math.sin(time * 2.2 + c.rot) * 18) * dt;
+      c.y += c.vy * dt;
+      c.rot += c.vrot * dt;
+      if (c.y > VH + 14) {
+        c.y = -12;
+        c.x = Math.random() * VW;
+      }
+      if (c.x < -16) c.x = VW + 16;
+      if (c.x > VW + 16) c.x = -16;
+    }
+
+    for (const sp of victoryState.sparks) {
+      sp.y += sp.vy * dt;
+      sp.x += Math.sin(time * 2 + sp.phase) * 10 * dt;
+      if (sp.y < 80) {
+        sp.y = VH - 20;
+        sp.x = Math.random() * VW;
+      }
+    }
+
+    for (let i = victoryState.crowRings.length - 1; i >= 0; i--) {
+      const r = victoryState.crowRings[i];
+      r.life -= dt;
+      r.r += 155 * dt;
+      if (r.life <= 0) victoryState.crowRings.splice(i, 1);
+    }
+
+    for (const f of victoryState.flock) {
+      f.runFrame += dt * (f.grounded ? 5.5 : 11);
+      if (f.ouuuhTimer > 0) f.ouuuhTimer = Math.max(0, f.ouuuhTimer - dt);
+      if (f.crowAnim > 0) f.crowAnim = Math.max(0, f.crowAnim - dt);
+
+      if (f.grounded) {
+        f.jumpCooldown -= dt;
+        // Little celebratory happy waddle
+        f.x = f.baseX + Math.sin(time * 3.1 + f.phase) * 8;
+        f.vx = Math.cos(time * 3.1 + f.phase) * 35;
+        if (f.jumpCooldown <= 0) {
+          f.vy = f.isHero ? -420 : -345 - (f.phase % 1) * 45;
+          f.grounded = false;
+          f.jumpCooldown = f.isHero ? 1.35 : 1.75 + (f.phase % 1.2);
+          if (f.character === 'salt') {
+            f.ouuuhTimer = 1.6;
+          } else if (f.character === 'ginger') {
+            f.crowAnim = 0.65;
+            victoryState.crowRings.push({ x: f.x + f.w / 2, y: f.y + f.h * 0.4, r: 12, life: 0.75, maxLife: 0.75 });
+          }
+        }
+      } else {
+        // Pepper glides gently with flutter feathers!
+        const flutter = f.character === 'pepper' && f.vy > 10;
+        f.isFluttering = flutter;
+        f.vy += (flutter ? 320 : 1220) * dt;
+        if (flutter && f.vy > 120) f.vy = 120;
+        f.y += f.vy * dt;
+        if (f.y + f.h >= f.groundY) {
+          f.y = f.groundY - f.h;
+          f.vy = 0;
+          f.grounded = true;
+          f.isFluttering = false;
+        }
+      }
+    }
+  }
+
+  function renderVictoryScene() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+
+    // 1. Radiant Twilight-Gold Celebration Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, VH);
+    sky.addColorStop(0, '#0d153b');
+    sky.addColorStop(0.32, '#2a225c');
+    sky.addColorStop(0.62, '#8f3f6a');
+    sky.addColorStop(0.84, '#f09465');
+    sky.addColorStop(1, '#ffe099');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, VW, VH);
+
+    // Twinkling celebration stars
+    ctx.fillStyle = '#fff9d6';
+    for (let i = 0; i < 64; i++) {
+      const sx = (i * 157.3 + 24) % VW;
+      const sy = (i * 53.7 + 12) % (VH * 0.54);
+      const tw = 0.35 + 0.65 * Math.sin(time * 2.8 + i * 1.1);
+      ctx.globalAlpha = tw * 0.9;
+      ctx.fillRect(sx, sy, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // Luminous golden sunset-halo behind the victory coop
+    const halo = ctx.createRadialGradient(VW * 0.5, 325, 25, VW * 0.5, 325, 290);
+    halo.addColorStop(0, 'rgba(255, 240, 170, 0.55)');
+    halo.addColorStop(0.5, 'rgba(255, 190, 110, 0.2)');
+    halo.addColorStop(1, 'rgba(255, 170, 100, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 40, VW, 420);
+
+    // 2. Extravagant Multi-Color Fireworks Show across the sky!
+    const fwSlots = [
+      { x: 125, y: 125, period: 2.7, offset: 0.1, colA: '#ff4258', colB: '#ffe066', rays: 16, r: 68 },
+      { x: 835, y: 120, period: 2.9, offset: 1.2, colA: '#5cd6ff', colB: '#fff6cc', rays: 16, r: 72 },
+      { x: 255, y: 185, period: 2.5, offset: 0.8, colA: '#ff9ec4', colB: '#fff0f6', rays: 14, r: 58 },
+      { x: 705, y: 180, period: 2.6, offset: 1.9, colA: '#4be884', colB: '#ffe066', rays: 14, r: 60 },
+      { x: 480, y: 155, period: 3.1, offset: 2.3, colA: '#ffd84d', colB: '#ff5c6c', rays: 18, r: 76 },
+      { x: 80,  y: 230, period: 2.4, offset: 1.6, colA: '#c084fc', colB: '#ffe066', rays: 12, r: 50 },
+      { x: 880, y: 225, period: 2.8, offset: 0.4, colA: '#ff6b4a', colB: '#fff4b8', rays: 14, r: 54 }
+    ];
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let fi = 0; fi < fwSlots.length; fi++) {
+      const fw = fwSlots[fi];
+      const cycle = (time + fw.offset) % fw.period;
+      const cycleIdx = Math.floor((time + fw.offset) / fw.period);
+      const phase = cycle / fw.period;
+      const bx = fw.x + (((cycleIdx * 47 + fi * 23) % 56) - 28);
+      const by = fw.y + (((cycleIdx * 31 + fi * 17) % 34) - 17);
+      if (phase < 0.2) {
+        const u = phase / 0.2;
+        const ry = 385 - (385 - by) * (1 - (1 - u) * (1 - u));
+        ctx.strokeStyle = `rgba(255, 232, 150, ${0.75 * (1 - u * 0.25)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, ry + 24);
+        ctx.lineTo(bx, ry);
+        ctx.stroke();
+      } else if (phase < 0.88) {
+        const u = (phase - 0.2) / 0.68;
+        const ease = 1 - Math.pow(1 - u, 2.5);
+        const alpha = u < 0.55 ? 1 : Math.max(0, 1 - (u - 0.55) / 0.45);
+        const droop = u * u * 24;
+        if (u < 0.28) {
+          ctx.fillStyle = `rgba(255, 248, 210, ${(1 - u / 0.28) * 0.42})`;
+          ctx.beginPath();
+          ctx.arc(bx, by, 16 + u * 44, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let ri = 0; ri < fw.rays; ri++) {
+          const ang = (ri / fw.rays) * Math.PI * 2 + (cycleIdx % 3) * 0.14;
+          const dist = fw.r * ease;
+          const tail = fw.r * Math.max(0, ease - 0.3);
+          const sx = bx + Math.cos(ang) * dist;
+          const sy = by + Math.sin(ang) * dist + droop;
+          const tx = bx + Math.cos(ang) * tail;
+          const ty = by + Math.sin(ang) * tail + droop * 0.65;
+          ctx.strokeStyle = ri % 2 === 0 ? fw.colA : fw.colB;
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.lineWidth = 2.5 * (1 - u * 0.42);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+          ctx.fillStyle = '#fff9e0';
+          ctx.globalAlpha = alpha * (0.65 + 0.35 * Math.sin(time * 24 + ri * 2));
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
+
+    // 3. Six-Region Scenic Horizon Panorama (Backyard, Grove, Rooftops, Winter, Blossom/Hanok, Desert)
+    // Far mountain/hill ridge
+    ctx.fillStyle = '#332959';
+    ctx.beginPath();
+    ctx.moveTo(0, VH);
+    ctx.lineTo(0, 326);
+    ctx.quadraticCurveTo(140, 272, 290, 318);
+    ctx.quadraticCurveTo(470, 260, 645, 314);
+    ctx.quadraticCurveTo(800, 276, VW, 316);
+    ctx.lineTo(VW, VH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant Twilight City Skyline (left)
+    ctx.fillStyle = '#252048';
+    for (const [bx, bw, bh] of [[24, 48, 86], [78, 42, 108], [126, 46, 76]]) {
+      ctx.fillRect(bx, 360 - bh, bw, bh);
+      ctx.fillStyle = 'rgba(255, 224, 130, 0.65)';
+      for (let wy = 360 - bh + 12; wy < 345; wy += 18) {
+        ctx.fillRect(bx + 10, wy, 8, 10);
+        ctx.fillRect(bx + bw - 18, wy, 8, 10);
+      }
+      ctx.fillStyle = '#252048';
+    }
+    // Snowy Winter Pine Silhouettes (mid-left)
+    for (const [px, ph] of [[218, 76], [254, 92], [292, 68]]) {
+      ctx.fillStyle = '#244a5c';
+      ctx.beginPath();
+      ctx.moveTo(px, 366 - ph);
+      ctx.lineTo(px - 22, 366);
+      ctx.lineTo(px + 22, 366);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(235, 248, 255, 0.8)';
+      ctx.beginPath();
+      ctx.moveTo(px, 366 - ph);
+      ctx.lineTo(px - 9, 366 - ph + 24);
+      ctx.lineTo(px + 9, 366 - ph + 24);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Cherry Blossom Trees & Korean Hanok Pavilion Silhouette (mid-right)
+    const hx = 640, hy = 314;
+    ctx.fillStyle = '#36223d';
+    ctx.fillRect(hx, hy, 78, 46);
+    ctx.fillStyle = 'rgba(255, 224, 125, 0.82)';
+    ctx.fillRect(hx + 12, hy + 12, 14, 16);
+    ctx.fillRect(hx + 32, hy + 12, 14, 18);
+    ctx.fillRect(hx + 52, hy + 12, 14, 16);
+    ctx.fillStyle = '#1d243b';
+    ctx.beginPath();
+    ctx.moveTo(hx - 16, hy - 1);
+    ctx.quadraticCurveTo(hx + 6, hy + 4, hx + 18, hy - 24);
+    ctx.lineTo(hx + 60, hy - 24);
+    ctx.quadraticCurveTo(hx + 72, hy + 4, hx + 94, hy - 1);
+    ctx.quadraticCurveTo(hx + 76, hy + 10, hx + 72, hy + 5);
+    ctx.lineTo(hx + 6, hy + 5);
+    ctx.closePath();
+    ctx.fill();
+    // Blooming sakura clouds beside hanok
+    ctx.fillStyle = 'rgba(255, 174, 210, 0.85)';
+    ctx.beginPath();
+    ctx.arc(614, 318, 24, 0, Math.PI * 2);
+    ctx.arc(600, 326, 16, 0, Math.PI * 2);
+    ctx.arc(748, 316, 22, 0, Math.PI * 2);
+    ctx.fill();
+    // Sunbaked Desert Mesa & Cactus Silhouette (far-right)
+    ctx.fillStyle = '#733b42';
+    ctx.beginPath();
+    ctx.moveTo(785, 366);
+    ctx.lineTo(806, 294);
+    ctx.lineTo(898, 294);
+    ctx.lineTo(926, 366);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#485c3a';
+    ctx.fillRect(928, 312, 8, 52);
+    ctx.fillRect(918, 326, 10, 6);
+    ctx.fillRect(918, 318, 5, 12);
+    ctx.fillRect(936, 334, 10, 6);
+    ctx.fillRect(941, 322, 5, 16);
+
+    // 4. Backyard Picket Fence & Rolling Celebration Meadow
+    ctx.fillStyle = 'rgba(255, 248, 234, 0.85)';
+    ctx.fillRect(0, 362, VW, 6);
+    ctx.fillRect(0, 380, VW, 6);
+    for (let fx = 10; fx < VW; fx += 24) {
+      ctx.beginPath();
+      ctx.moveTo(fx, 396);
+      ctx.lineTo(fx, 352);
+      ctx.lineTo(fx + 6.5, 343);
+      ctx.lineTo(fx + 13, 352);
+      ctx.lineTo(fx + 13, 396);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const meadow = ctx.createLinearGradient(0, 382, 0, VH);
+    meadow.addColorStop(0, '#6ed45f');
+    meadow.addColorStop(0.28, '#4ea644');
+    meadow.addColorStop(1, '#2f6d31');
+    ctx.fillStyle = meadow;
+    ctx.beginPath();
+    ctx.moveTo(0, VH);
+    ctx.lineTo(0, 396);
+    ctx.quadraticCurveTo(VW * 0.5, 372, VW, 396);
+    ctx.lineTo(VW, VH);
+    ctx.closePath();
+    ctx.fill();
+    // Sunlit grass highlight arc
+    ctx.strokeStyle = '#9bf07f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 396);
+    ctx.quadraticCurveTo(VW * 0.5, 372, VW, 396);
+    ctx.stroke();
+
+    // 5. Festive Overhead Bunting Pennants & Twinkling Fairy Lights!
+    const flagCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6', '#fb923c'];
+    for (const [x1, y1, x2, y2, sag] of [[-10, 128, 390, 210, 34], [570, 210, VW + 10, 128, 34]]) {
+      const mx = (x1 + x2) * 0.5;
+      const my = (y1 + y2) * 0.5 + sag;
+      ctx.strokeStyle = '#3a2414';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.stroke();
+      const count = 11;
+      for (let i = 1; i < count; i++) {
+        const u = i / count;
+        const inv = 1 - u;
+        const px = inv * inv * x1 + 2 * inv * u * mx + u * u * x2;
+        const py = inv * inv * y1 + 2 * inv * u * my + u * u * y2;
+        ctx.fillStyle = flagCols[i % flagCols.length];
+        ctx.beginPath();
+        ctx.moveTo(px - 10, py);
+        ctx.lineTo(px + 10, py);
+        ctx.lineTo(px, py + 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#2f1b0f';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        // Fairy bulb glow
+        const tw = 0.65 + 0.35 * Math.sin(time * 5 + i * 1.3);
+        ctx.fillStyle = `rgba(255, 240, 150, ${0.45 * tw})`;
+        ctx.beginPath();
+        ctx.arc(px, py + 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 6. Centerpiece: Grand Golden Victory Chicken Coop!
+    const coopX = VW * 0.5 - 43;
+    const coopY = 304;
+    ctx.save();
+    // Wooden legs & grand barn-red coop
+    ctx.fillStyle = '#8c5a32';
+    ctx.fillRect(coopX + 10, coopY + 60, 10, 22);
+    ctx.fillRect(coopX + 66, coopY + 60, 10, 22);
+    ctx.fillStyle = '#d42e28';
+    ctx.strokeStyle = '#2f1b0f';
+    ctx.lineWidth = 3;
+    ctx.fillRect(coopX + 6, coopY + 6, 74, 58);
+    ctx.strokeRect(coopX + 6, coopY + 6, 74, 58);
+    // Golden corner trim
+    ctx.fillStyle = '#ffd95e';
+    ctx.fillRect(coopX + 6, coopY + 6, 6, 58);
+    ctx.fillRect(coopX + 74, coopY + 6, 6, 58);
+    // Warm glowing doorway & ramp
+    ctx.fillStyle = '#ffe585';
+    ctx.beginPath();
+    ctx.roundRect(coopX + 28, coopY + 26, 30, 38, [12, 12, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#d49a52';
+    ctx.beginPath();
+    ctx.moveTo(coopX + 30, coopY + 64);
+    ctx.lineTo(coopX + 56, coopY + 64);
+    ctx.lineTo(coopX + 64, coopY + 82);
+    ctx.lineTo(coopX + 22, coopY + 82);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Festive roof with golden trim
+    ctx.fillStyle = '#5c3822';
+    ctx.beginPath();
+    ctx.moveTo(coopX - 8, coopY + 10);
+    ctx.lineTo(coopX + 43, coopY - 36);
+    ctx.lineTo(coopX + 94, coopY + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Radiant Golden Victory Star Topper!
+    const starPulse = 0.85 + 0.15 * Math.sin(time * 4.2);
+    ctx.fillStyle = `rgba(255, 232, 110, ${0.42 * starPulse})`;
+    ctx.beginPath();
+    ctx.arc(coopX + 43, coopY - 48, 24 * starPulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe45e';
+    drawStar5(coopX + 43, coopY - 48, 15, 6.5);
+    ctx.restore();
+
+    // 7. Treasure Hoard: Pile of Golden Pecans (left) & Golden Trophy Cup + Cola Bottles (right)!
+    for (const [px, py] of [
+      [148, 396], [166, 398], [184, 396], [202, 398],
+      [158, 382], [176, 383], [194, 382], [176, 369]
+    ]) {
+      drawPecan(px, py);
+    }
+    drawColaBottle(122, 382 + Math.sin(time * 3) * 3);
+    drawColaBottle(834, 382 + Math.sin(time * 3 + 1.4) * 3);
+
+    // Golden Pecan Champion Trophy Cup (right of flock)
+    const tx = 792, ty = 398;
+    ctx.save();
+    ctx.fillStyle = '#5c3822';
+    ctx.strokeStyle = '#2f1b0f';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(tx - 18, ty - 10, 36, 12);
+    ctx.strokeRect(tx - 18, ty - 10, 36, 12);
+    ctx.fillStyle = '#ffd64d';
+    ctx.fillRect(tx - 5, ty - 24, 10, 14);
+    ctx.strokeRect(tx - 5, ty - 24, 10, 14);
+    // Cup handles
+    ctx.strokeStyle = '#ffd64d';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(tx - 16, ty - 38, 8, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx + 16, ty - 38, 8, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+    // Cup chalice
+    ctx.fillStyle = '#ffe066';
+    ctx.strokeStyle = '#2f1b0f';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(tx - 17, ty - 50);
+    ctx.lineTo(tx + 17, ty - 50);
+    ctx.quadraticCurveTo(tx + 15, ty - 24, tx, ty - 24);
+    ctx.quadraticCurveTo(tx - 15, ty - 24, tx - 17, ty - 50);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff9d6';
+    drawStar5(tx, ty - 38, 6.5, 3);
+    ctx.restore();
+
+    // 8. Raised Golden Winner's Carpet Pad under Center Hero Chicken
+    ctx.fillStyle = '#c82832';
+    ctx.strokeStyle = '#ffd95e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(VW * 0.5, 404, 48, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Expanding celebratory crow rings from Ginger!
+    for (const r of victoryState.crowRings) {
+      const a = Math.max(0, r.life / r.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a * 0.7;
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 4.5 * a + 1;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9. ALL FIVE CHICKENS CELEBRATING TOGETHER ON STAGE!
+    for (const f of victoryState.flock) {
+      // Soft ground shadow
+      const heightAbove = Math.max(0, f.groundY - (f.y + f.h));
+      const shadowScale = Math.max(0.45, 1 - heightAbove / 180);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(f.x + f.w / 2, f.groundY + 1, 18 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawChicken(f);
+
+      // Gleaming Golden Victory Crown on the winning chicken!
+      if (f.isHero) {
+        const cx = f.x + f.w / 2;
+        const cy = f.y - 6;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = '#ffd94a';
+        ctx.strokeStyle = '#5c3410';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-11, 2);
+        ctx.lineTo(-13, -10);
+        ctx.lineTo(-5, -4);
+        ctx.lineTo(0, -13);
+        ctx.lineTo(5, -4);
+        ctx.lineTo(13, -10);
+        ctx.lineTo(11, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Ruby & emerald crown jewels
+        ctx.fillStyle = '#ef3b4a';
+        ctx.beginPath();
+        ctx.arc(0, -3, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#38d9a9';
+        ctx.beginPath();
+        ctx.arc(-6.5, -2.5, 1.7, 0, Math.PI * 2);
+        ctx.arc(6.5, -2.5, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 10. Foreground Showering Confetti, Sakura Petals & Rising Golden Sparkles!
+    for (const sp of victoryState.sparks) {
+      const tw = 0.45 + 0.55 * Math.sin(time * 5 + sp.phase);
+      ctx.fillStyle = `rgba(255, 240, 160, ${tw * 0.85})`;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const c of victoryState.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      if (c.isPetal) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, c.w * 0.7, c.h * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      }
+      ctx.restore();
+    }
+  }
+
+  function openVictoryScene() {
+    initVictoryScene();
+    state = 'victory';
+
+    // Aggregate journey totals across all cleared levels
+    let sumPecans = 0;
+    let sumColas = 0;
+    for (const st of Object.values(levelStats)) {
+      sumPecans += st.pecans || 0;
+      sumColas += st.colas || 0;
+    }
+    if (sumPecans === 0) sumPecans = totalPecansRun || pecansCollected;
+    if (sumColas === 0) sumColas = colasCollected;
+
+    const ch = getActiveChicken();
+    const subEl = document.getElementById('victory-subtitle');
+    if (subEl) {
+      subEl.textContent = `${ch ? ch.name : 'Your chicken'} & the whole flock conquered all six regions!`;
+    }
+    const stStages = document.getElementById('vstat-stages');
+    const stPecans = document.getElementById('vstat-pecans');
+    const stColas = document.getElementById('vstat-colas');
+    const stScore = document.getElementById('vstat-score');
+    if (stStages) stStages.textContent = `${clearedLevels.size} / ${LEVEL_DEFS.length}`;
+    if (stPecans) stPecans.textContent = sumPecans.toLocaleString();
+    if (stColas) stColas.textContent = sumColas.toLocaleString();
+    if (stScore) stScore.textContent = score.toLocaleString();
+
+    // Play the main theme song on a loop over the grand celebration!
+    sfx.playMusic(THEME_MUSIC, { restart: true });
+    setOverlay('overlay-victory');
+  }
+
+  // =========================================================================
   // 9. UI OVERLAYS & BUTTON WIRING
   // =========================================================================
   const overlays = [
@@ -6741,6 +7376,7 @@
     'overlay-chicken',
     'overlay-pause',
     'overlay-clear',
+    'overlay-victory',
     'overlay-gameover'
   ];
 
@@ -6884,11 +7520,14 @@
       colas: Math.max(prev.colas, colasCollected)
     };
     const isFinal = currentLevelIdx >= LEVEL_DEFS.length - 1;
+    if (isFinal) {
+      openVictoryScene();
+      return;
+    }
     state = 'clear';
-    document.getElementById('clear-title').textContent = isFinal ? 'You Beat All Six Regions!' : 'Stage Clear!';
-    document.getElementById('clear-subtitle').textContent = isFinal
-      ? `All ${LEVEL_DEFS.length} stages across six regions conquered — what a feathered legend!`
-      : `${level.code} ${level.name} complete!${newlyCleared && currentLevelIdx + 1 < LEVEL_DEFS.length ? ' New path unlocked!' : ''}`;
+    document.getElementById('clear-title').textContent = 'Stage Clear!';
+    document.getElementById('clear-subtitle').textContent =
+      `${level.code} ${level.name} complete!${newlyCleared && currentLevelIdx + 1 < LEVEL_DEFS.length ? ' New path unlocked!' : ''}`;
     document.getElementById('stat-pecans').textContent = `${pecansCollected} / ${level.totalPecans}`;
     document.getElementById('stat-colas').textContent = `${colasCollected} / ${level.totalColas}`;
     document.getElementById('stat-stomps').textContent = `${stompsThisLevel}`;
@@ -7081,6 +7720,15 @@
   document.getElementById('btn-next-level').addEventListener('click', () => {
     const unlockIdx = (currentLevelIdx < LEVEL_DEFS.length - 1) ? currentLevelIdx + 1 : -1;
     openOverworldMap(currentLevelIdx, unlockIdx);
+  });
+  document.getElementById('btn-victory-continue').addEventListener('click', () => {
+    sfx.unlock();
+    openOverworldMap(currentLevelIdx);
+  });
+  document.getElementById('btn-victory-title').addEventListener('click', () => {
+    sfx.unlock();
+    state = 'title';
+    setOverlay('overlay-title');
   });
   document.getElementById('btn-retry').addEventListener('click', () => startLevel(currentLevelIdx, true));
   document.getElementById('btn-go-map').addEventListener('click', () => {
@@ -7318,7 +7966,11 @@
     }
   }
   if (!startedDirectLevel) {
-    if (unlockAll) {
+    if (urlParams.get('victory') === '1') {
+      for (let i = 0; i < LEVEL_DEFS.length; i++) clearedLevels.add(i);
+      currentLevelIdx = LEVEL_DEFS.length - 1;
+      openVictoryScene();
+    } else if (unlockAll) {
       const nodeCode = urlParams.get('node');
       const focusIdx = nodeCode ? LEVEL_DEFS.findIndex(d => d.code === nodeCode) : 0;
       openOverworldMap(focusIdx >= 0 ? focusIdx : 0);
