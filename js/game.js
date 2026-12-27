@@ -7190,9 +7190,16 @@
     ctx.quadraticCurveTo(VW * 0.5, 372, VW, 396);
     ctx.stroke();
 
-    // 5. Festive Overhead Bunting Pennants & Twinkling Fairy Lights!
+    // 5. Festive Overhead Bunting Pennants & Twinkling Fairy Lights (anchored to the coop roof peak!)
+    const coopX = VW * 0.5 - 43;
+    const coopY = 304;
+    const coopPeakX = coopX + 43;
+    const coopPeakY = coopY - 36;
     const flagCols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6', '#fb923c'];
-    for (const [x1, y1, x2, y2, sag] of [[-10, 128, 390, 210, 34], [570, 210, VW + 10, 128, 34]]) {
+    for (const [x1, y1, x2, y2, sag] of [
+      [-10, 146, coopPeakX, coopPeakY, 44],
+      [coopPeakX, coopPeakY, VW + 10, 146, 44]
+    ]) {
       const mx = (x1 + x2) * 0.5;
       const my = (y1 + y2) * 0.5 + sag;
       ctx.strokeStyle = '#3a2414';
@@ -7201,7 +7208,7 @@
       ctx.moveTo(x1, y1);
       ctx.quadraticCurveTo(mx, my, x2, y2);
       ctx.stroke();
-      const count = 11;
+      const count = 13;
       for (let i = 1; i < count; i++) {
         const u = i / count;
         const inv = 1 - u;
@@ -7227,8 +7234,6 @@
     }
 
     // 6. Centerpiece: Grand Golden Victory Chicken Coop!
-    const coopX = VW * 0.5 - 43;
-    const coopY = 304;
     ctx.save();
     // Wooden legs & grand barn-red coop
     ctx.fillStyle = '#8c5a32';
