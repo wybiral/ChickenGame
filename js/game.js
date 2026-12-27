@@ -3012,11 +3012,51 @@
       if ((layer === 'back') !== isBack) continue;
 
       if (pr.type === 'lanternGarland') {
-        const x1 = pr.x1 * TILE;
+        const x1 = pr.x1 * TILE + TILE * 0.5;
         const y1 = pr.y1 * TILE;
-        const x2 = pr.x2 * TILE;
+        const x2 = pr.x2 * TILE + TILE * 0.5;
         const y2 = pr.y2 * TILE;
-        if (Math.max(x1, x2) < cam.x - 40 || Math.min(x1, x2) > cam.x + VW + 40) continue;
+        if (Math.max(x1, x2) < cam.x - 60 || Math.min(x1, x2) > cam.x + VW + 60) continue;
+        // Grounded Korean festival support poles at both ends so lantern strings never float
+        const findGroundY = (col, startRow) => {
+          const c = Math.max(0, Math.min(level.cols - 1, Math.floor(col)));
+          for (let r = Math.max(0, Math.floor(startRow)); r < level.rows; r++) {
+            if (level.grid[r][c] === 1) return r * TILE;
+          }
+          return null;
+        };
+        const poleEnds = [
+          { x: x1, y: y1, gy: pr.baseY1 !== undefined ? pr.baseY1 * TILE : findGroundY(pr.x1, pr.y1) },
+          { x: x2, y: y2, gy: pr.baseY2 !== undefined ? pr.baseY2 * TILE : findGroundY(pr.x2, pr.y2) }
+        ];
+        for (const pe of poleEnds) {
+          if (pe.gy === null || pe.gy <= pe.y) continue;
+          const h = pe.gy - pe.y;
+          // Stone plinth base
+          ctx.fillStyle = '#6f6973';
+          ctx.strokeStyle = '#261e29';
+          ctx.lineWidth = 2;
+          ctx.fillRect(pe.x - 10, pe.gy - 10, 20, 10);
+          ctx.strokeRect(pe.x - 10, pe.gy - 10, 20, 10);
+          // Tall dark-wood & crimson timber pole
+          ctx.fillStyle = '#4a2322';
+          ctx.fillRect(pe.x - 4.5, pe.y - 6, 9, h - 4);
+          ctx.fillStyle = '#9e1c28';
+          ctx.fillRect(pe.x - 3, pe.y - 4, 6, h - 8);
+          // Gold tie collar where the silk lantern cord attaches
+          ctx.fillStyle = '#ffd95e';
+          ctx.fillRect(pe.x - 6.5, pe.y - 3, 13, 5);
+          // Miniature curved giwa cap crowning the pole
+          ctx.fillStyle = '#31394a';
+          ctx.strokeStyle = '#1b202b';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(pe.x - 14, pe.y - 7);
+          ctx.quadraticCurveTo(pe.x, pe.y - 19, pe.x + 14, pe.y - 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
         const mx = (x1 + x2) * 0.5;
         const my = (y1 + y2) * 0.5 + (pr.sag || 28);
         // Crimson silk festival cord

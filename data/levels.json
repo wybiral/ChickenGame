@@ -9589,11 +9589,6 @@
         "lanterns": true
       },
       {
-        "type": "redLanternPost",
-        "x": 148,
-        "y": 23
-      },
-      {
         "type": "hanokGate",
         "x": 155,
         "y": 23,
@@ -9601,16 +9596,11 @@
       },
       {
         "type": "lanternGarland",
-        "x1": 149,
+        "x1": 148,
         "y1": 18,
         "x2": 161,
         "y2": 18,
-        "sag": 22
-      },
-      {
-        "type": "redLanternPost",
-        "x": 165,
-        "y": 35
+        "sag": 20
       },
       {
         "type": "hanokHouse",
@@ -9619,18 +9609,12 @@
         "scale": 1
       },
       {
-        "type": "redLanternPost",
-        "x": 179,
-        "y": 35,
-        "flip": true
-      },
-      {
         "type": "lanternGarland",
         "x1": 165,
-        "y1": 30,
+        "y1": 31,
         "x2": 179,
-        "y2": 30,
-        "sag": 24
+        "y2": 31,
+        "sag": 22
       },
       {
         "type": "hanokHouse",
@@ -9639,17 +9623,12 @@
         "scale": 0.95
       },
       {
-        "type": "redLanternPost",
-        "x": 194,
-        "y": 35
-      },
-      {
         "type": "lanternGarland",
         "x1": 179,
-        "y1": 30,
+        "y1": 31,
         "x2": 194,
-        "y2": 30,
-        "sag": 24
+        "y2": 31,
+        "sag": 22
       },
       {
         "type": "hanokHouse",
@@ -9671,21 +9650,10 @@
         "flip": true
       },
       {
-        "type": "redLanternPost",
-        "x": 242,
-        "y": 15
-      },
-      {
         "type": "hanokHouse",
         "x": 251,
         "y": 15,
         "scale": 0.95
-      },
-      {
-        "type": "redLanternPost",
-        "x": 256,
-        "y": 15,
-        "flip": true
       },
       {
         "type": "lanternGarland",
@@ -9693,12 +9661,7 @@
         "y1": 10,
         "x2": 256,
         "y2": 10,
-        "sag": 22
-      },
-      {
-        "type": "redLanternPost",
-        "x": 265,
-        "y": 30
+        "sag": 20
       },
       {
         "type": "hanokHouse",
@@ -9707,18 +9670,12 @@
         "scale": 1.05
       },
       {
-        "type": "redLanternPost",
-        "x": 284,
-        "y": 30,
-        "flip": true
-      },
-      {
         "type": "lanternGarland",
         "x1": 265,
         "y1": 25,
         "x2": 284,
         "y2": 25,
-        "sag": 26
+        "sag": 24
       },
       {
         "type": "hanokHouse",
@@ -9727,17 +9684,12 @@
         "scale": 1
       },
       {
-        "type": "redLanternPost",
-        "x": 309,
-        "y": 30
-      },
-      {
         "type": "lanternGarland",
         "x1": 284,
         "y1": 25,
         "x2": 309,
         "y2": 25,
-        "sag": 28
+        "sag": 26
       },
       {
         "type": "redLanternPost",
@@ -9770,11 +9722,6 @@
         "label": "새해복"
       },
       {
-        "type": "redLanternPost",
-        "x": 341,
-        "y": 16
-      },
-      {
         "type": "fireworkLauncher",
         "x": 342,
         "y": 16
@@ -9796,18 +9743,12 @@
         "y": 16
       },
       {
-        "type": "redLanternPost",
-        "x": 354,
-        "y": 16,
-        "flip": true
-      },
-      {
         "type": "lanternGarland",
         "x1": 341,
-        "y1": 11,
+        "y1": 12,
         "x2": 354,
-        "y2": 11,
-        "sag": 22
+        "y2": 12,
+        "sag": 20
       },
       {
         "type": "blossomTree",
