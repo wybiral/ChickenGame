@@ -6750,12 +6750,31 @@
     confetti: [],
     sparks: [],
     crowRings: [],
+    fx: [],
     flock: []
   };
+
+  function spawnVictoryFx(x, y, count, color, speed = 130, life = 0.45, gravity = 280, size = 4) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = (0.4 + Math.random() * 0.8) * speed;
+      victoryState.fx.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 35,
+        size: size * (0.65 + Math.random() * 0.65),
+        color,
+        life: life * (0.75 + Math.random() * 0.5),
+        maxLife: life,
+        gravity
+      });
+    }
+  }
 
   function initVictoryScene() {
     victoryState.timer = 0;
     victoryState.crowRings = [];
+    victoryState.fx = [];
 
     // Colorful fluttering confetti ribbons & cherry blossom petals
     const confCols = ['#ff4d5a', '#ffe066', '#4be884', '#5cd6ff', '#ff9ec4', '#c084fc', '#fff5cc'];
@@ -6787,7 +6806,7 @@
       });
     }
 
-    // Arrange all 5 chickens on stage with the winning champion dead-center wearing the Golden Crown!
+    // Arrange all 5 chickens on stage with the winning champion dead-center!
     const allIds = ['salt', 'pepper', 'nutmeg', 'ginger', 'piquin'];
     const heroId = CHICKENS[selectedChicken] ? selectedChicken : 'salt';
     const others = allIds.filter(id => id !== heroId);
@@ -6815,6 +6834,12 @@
         grounded: true,
         runFrame: 0,
         isFluttering: false,
+        isPlopping: false,
+        plopSquash: 0,
+        willPlop: false,
+        willDoubleJump: false,
+        usedDoubleJump: false,
+        jumpCount: 0,
         invuln: 0,
         ouuuhTimer: 0,
         crowAnim: 0,
@@ -6856,10 +6881,20 @@
       if (r.life <= 0) victoryState.crowRings.splice(i, 1);
     }
 
+    for (let i = victoryState.fx.length - 1; i >= 0; i--) {
+      const p = victoryState.fx[i];
+      p.life -= dt;
+      if (p.life <= 0) { victoryState.fx.splice(i, 1); continue; }
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+
     for (const f of victoryState.flock) {
       f.runFrame += dt * (f.grounded ? 5.5 : 11);
       if (f.ouuuhTimer > 0) f.ouuuhTimer = Math.max(0, f.ouuuhTimer - dt);
       if (f.crowAnim > 0) f.crowAnim = Math.max(0, f.crowAnim - dt);
+      if (f.plopSquash > 0) f.plopSquash = Math.max(0, f.plopSquash - dt);
 
       if (f.grounded) {
         f.jumpCooldown -= dt;
@@ -6867,7 +6902,12 @@
         f.x = f.baseX + Math.sin(time * 3.1 + f.phase) * 8;
         f.vx = Math.cos(time * 3.1 + f.phase) * 35;
         if (f.jumpCooldown <= 0) {
-          f.vy = f.isHero ? -420 : -345 - (f.phase % 1) * 45;
+          f.jumpCount += 1;
+          f.willPlop = f.character === 'nutmeg' && (f.jumpCount % 2 === 1);
+          f.willDoubleJump = f.character === 'piquin' && (f.jumpCount % 2 === 1);
+          f.usedDoubleJump = false;
+          f.isPlopping = false;
+          f.vy = f.willPlop ? -455 : (f.isHero ? -420 : -350 - (f.phase % 1) * 40);
           f.grounded = false;
           f.jumpCooldown = f.isHero ? 1.35 : 1.75 + (f.phase % 1.2);
           if (f.character === 'salt') {
@@ -6878,17 +6918,58 @@
           }
         }
       } else {
-        // Pepper glides gently with flutter feathers!
-        const flutter = f.character === 'pepper' && f.vy > 10;
-        f.isFluttering = flutter;
-        f.vy += (flutter ? 320 : 1220) * dt;
-        if (flutter && f.vy > 120) f.vy = 120;
+        // Nutmeg's celebratory Jump-Plop!
+        if (f.willPlop && !f.isPlopping && f.vy >= -25) {
+          f.isPlopping = true;
+          f.vy = Math.max(f.vy, 360);
+          spawnVictoryFx(f.x + f.w / 2, f.y + f.h / 2, 6, '#d9dce0', 95, 0.35, 80, 3.6);
+        }
+        // Piquin's celebratory Double-Jump!
+        if (f.willDoubleJump && !f.usedDoubleJump && f.vy >= -35) {
+          f.usedDoubleJump = true;
+          f.vy = -390;
+          spawnVictoryFx(f.x + f.w / 2, f.y + f.h, 8, '#f0c45e', 110, 0.36, 90, 3.6);
+          spawnVictoryFx(f.x + f.w / 2, f.y + f.h, 4, '#24201c', 95, 0.3, 80, 2.8);
+        }
+
+        if (f.isPlopping) {
+          f.isFluttering = false;
+          f.vy = Math.min(1080, f.vy + 3000 * dt);
+          if (Math.random() < dt * 18) {
+            victoryState.fx.push({
+              x: f.x + f.w / 2 + (Math.random() - 0.5) * 20,
+              y: f.y + 4,
+              vx: (Math.random() - 0.5) * 40,
+              vy: -40 - Math.random() * 35,
+              size: 3.4,
+              color: Math.random() > 0.5 ? '#2c2f36' : '#e5e7eb',
+              life: 0.25,
+              maxLife: 0.25,
+              gravity: -20
+            });
+          }
+        } else {
+          // Pepper glides gently with flutter feathers!
+          const flutter = f.character === 'pepper' && f.vy > 10;
+          f.isFluttering = flutter;
+          f.vy += (flutter ? 320 : 1220) * dt;
+          if (flutter && f.vy > 120) f.vy = 120;
+        }
+
         f.y += f.vy * dt;
         if (f.y + f.h >= f.groundY) {
+          const landedPlop = f.isPlopping;
           f.y = f.groundY - f.h;
           f.vy = 0;
           f.grounded = true;
           f.isFluttering = false;
+          f.isPlopping = false;
+          f.usedDoubleJump = false;
+          if (landedPlop) {
+            f.plopSquash = 0.2;
+            spawnVictoryFx(f.x + f.w / 2, f.groundY, 12, '#f2e3c6', 165, 0.44, 220, 4.4);
+            spawnVictoryFx(f.x + f.w / 2, f.groundY - 4, 6, '#2c2f36', 120, 0.36, 180, 3.4);
+          }
         }
       }
     }
@@ -7274,41 +7355,30 @@
       ctx.ellipse(f.x + f.w / 2, f.groundY + 1, 18 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      drawChicken(f);
-
-      // Gleaming Golden Victory Crown on the winning chicken!
-      if (f.isHero) {
-        const cx = f.x + f.w / 2;
-        const cy = f.y - 6;
+      if (f.plopSquash > 0) {
+        const s = f.plopSquash / 0.2;
+        const fx = f.x + f.w / 2;
+        const fy = f.groundY;
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.fillStyle = '#ffd94a';
-        ctx.strokeStyle = '#5c3410';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-11, 2);
-        ctx.lineTo(-13, -10);
-        ctx.lineTo(-5, -4);
-        ctx.lineTo(0, -13);
-        ctx.lineTo(5, -4);
-        ctx.lineTo(13, -10);
-        ctx.lineTo(11, 2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Ruby & emerald crown jewels
-        ctx.fillStyle = '#ef3b4a';
-        ctx.beginPath();
-        ctx.arc(0, -3, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#38d9a9';
-        ctx.beginPath();
-        ctx.arc(-6.5, -2.5, 1.7, 0, Math.PI * 2);
-        ctx.arc(6.5, -2.5, 1.7, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(fx, fy);
+        ctx.scale(1 + 0.24 * s, 1 - 0.24 * s);
+        ctx.translate(-fx, -fy);
+        drawChicken(f);
         ctx.restore();
+      } else {
+        drawChicken(f);
       }
     }
+
+    // Celebratory feather & plop-shockwave bursts!
+    for (const p of victoryState.fx) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
     // 10. Foreground Showering Confetti, Sakura Petals & Rising Golden Sparkles!
     for (const sp of victoryState.sparks) {
