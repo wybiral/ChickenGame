@@ -67,7 +67,6 @@
     } = def;
 
     const xmasStartCol = christmasRange ? christmasRange[0] : Infinity;
-    const lunarStartCol = lunarRange ? lunarRange[0] : Infinity;
 
     // Build tile map for fast collision & crisp autotiling borders
     const grid = Array.from({ length: rows }, () => new Uint8Array(cols));
@@ -156,7 +155,6 @@
       const ex = e.x * TILE + TILE / 2;
       const ey = e.y * TILE + TILE / 2;
       const isFestive = e.x >= xmasStartCol + 22;
-      const isLunar = e.x >= lunarStartCol + 22;
       if (e.type === 'grackle') {
         return {
           type: 'grackle',
@@ -173,8 +171,7 @@
           phase: Math.random() * Math.PI * 2,
           alive: true,
           squashTimer: 0,
-          isFestive,
-          isLunar
+          isFestive
         };
       }
       if (e.type === 'raccoon') {
@@ -191,8 +188,7 @@
           maxX: e.maxX !== undefined ? e.maxX * TILE : cols * TILE,
           alive: true,
           squashTimer: 0,
-          isFestive,
-          isLunar
+          isFestive
         };
       }
       if (e.type === 'armadillo') {
@@ -213,8 +209,7 @@
           shellGrace: 0,
           spinAngle: 0,
           combo: 0,
-          isFestive,
-          isLunar
+          isFestive
         };
       }
       // Default: squirrel
@@ -231,8 +226,7 @@
         maxX: e.maxX !== undefined ? e.maxX * TILE : cols * TILE,
         alive: true,
         squashTimer: 0,
-        isFestive,
-        isLunar
+        isFestive
       };
     });
 
@@ -2606,8 +2600,6 @@
       else if (e.type === 'armadillo') drawArmadillo(e);
       if (e.alive && e.isFestive && !(e.type === 'armadillo' && e.armState !== 'walk')) {
         drawTinySantaHat(e);
-      } else if (e.alive && e.isLunar && !(e.type === 'armadillo' && e.armState !== 'walk')) {
-        drawTinySeollalHat(e);
       }
       if (e.alive && e.stunTimer > 0) {
         // Spinning golden dazed stars overhead!
@@ -3770,39 +3762,6 @@
         ctx.fillRect(lx - 5, ly + 10, 10, 3);
         ctx.fillRect(lx - 1.2, ly + 13, 2.4, 8);
         ctx.restore();
-      } else if (pr.type === 'seollalSign') {
-        const cx = px + TILE * 0.5;
-        ctx.fillStyle = '#9e1c28';
-        ctx.strokeStyle = '#2e1216';
-        ctx.lineWidth = 2;
-        ctx.fillRect(cx - 4.5, py - 72, 9, 72);
-        ctx.strokeRect(cx - 4.5, py - 72, 9, 72);
-        // Mini curved giwa cap on top of signpost
-        ctx.fillStyle = '#31394a';
-        ctx.beginPath();
-        ctx.moveTo(cx - 18, py - 70);
-        ctx.quadraticCurveTo(cx, py - 84, cx + 18, py - 70);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Crimson & gold arrow board
-        ctx.fillStyle = '#b81d2c';
-        ctx.beginPath();
-        ctx.moveTo(cx - 34, py - 60);
-        ctx.lineTo(cx + 28, py - 60);
-        ctx.lineTo(cx + 42, py - 49);
-        ctx.lineTo(cx + 28, py - 38);
-        ctx.lineTo(cx - 34, py - 38);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#ffd95e';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#fff5cc';
-        ctx.font = '900 10px "Trebuchet MS", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(pr.label || 'SEOLLAL', cx + 1, py - 49);
       } else if (pr.type === 'fireworkLauncher') {
         const cx = px + TILE * 0.5;
         // Festive crimson & gold firework drum pot
@@ -3830,44 +3789,6 @@
         ctx.globalAlpha = 1;
       }
     }
-  }
-
-  function drawTinySeollalHat(e) {
-    ctx.save();
-    let hx = e.x;
-    let hy = e.y - e.h * 0.5 - 2;
-    const facing = e.type === 'grackle' ? (e.dir || -1) : (e.vx >= 0 ? 1 : -1);
-    if (e.type === 'squirrel') { hx += facing * 5; hy -= 1; }
-    else if (e.type === 'raccoon') { hx += facing * 8; hy -= 1; }
-    else if (e.type === 'armadillo') { hx += facing * 13; hy += 11; }
-    else if (e.type === 'grackle') { hx += facing * 6; hy -= 1; }
-    ctx.translate(hx, hy);
-    ctx.scale(facing, 1);
-    // Traditional Korean festive crimson & gold silk cap (Jobawi / Bokgeon style)
-    ctx.fillStyle = '#cc1f30';
-    ctx.strokeStyle = '#3d0e14';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(0, -2, 7.5, Math.PI, 0, false);
-    ctx.lineTo(7.5, 1);
-    ctx.lineTo(-7.5, 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // Gold brocade band & top jewel
-    ctx.fillStyle = '#ffd95e';
-    ctx.fillRect(-7.5, -2.5, 15, 2.8);
-    ctx.beginPath();
-    ctx.arc(0, -10, 2.6, 0, Math.PI * 2);
-    ctx.fill();
-    // Trailing crimson silk ribbon
-    ctx.strokeStyle = '#ff4d5a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-7, 0);
-    ctx.quadraticCurveTo(-11, 3, -9, 7);
-    ctx.stroke();
-    ctx.restore();
   }
 
   function drawTinySantaHat(e) {

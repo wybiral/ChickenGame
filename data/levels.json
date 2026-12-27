@@ -9575,12 +9575,6 @@
         "scale": 0.9
       },
       {
-        "type": "seollalSign",
-        "x": 126,
-        "y": 21,
-        "label": "SEOLLAL"
-      },
-      {
         "type": "blossomTree",
         "x": 128,
         "y": 21,
@@ -9677,12 +9671,6 @@
         "flip": true
       },
       {
-        "type": "seollalSign",
-        "x": 230,
-        "y": 37,
-        "label": "LANTERNS"
-      },
-      {
         "type": "redLanternPost",
         "x": 242,
         "y": 15
@@ -9774,12 +9762,6 @@
         "y": 16,
         "scale": 0.95,
         "lanterns": true
-      },
-      {
-        "type": "seollalSign",
-        "x": 337,
-        "y": 16,
-        "label": "SEOLLAL"
       },
       {
         "type": "hanokGate",
