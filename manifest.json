@@ -1,6 +1,6 @@
 {
-  "name": "Pecan Run — A Backyard Chicken Platformer",
-  "short_name": "Pecan Run",
+  "name": "Chicken Game — A Backyard Chicken Platformer",
+  "short_name": "Chicken Game",
   "start_url": ".",
   "display": "fullscreen",
   "orientation": "landscape",

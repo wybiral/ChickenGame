@@ -49,7 +49,7 @@ class SoundFX {
   _loadPreferences() {
     try {
       if (typeof localStorage === 'undefined') return;
-      const raw = localStorage.getItem('pecanRunAudio');
+      const raw = localStorage.getItem('chickenGameAudio');
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (typeof saved.musicVolume === 'number' && Number.isFinite(saved.musicVolume)) {
@@ -66,7 +66,7 @@ class SoundFX {
   _savePreferences() {
     try {
       if (typeof localStorage === 'undefined') return;
-      localStorage.setItem('pecanRunAudio', JSON.stringify({
+      localStorage.setItem('chickenGameAudio', JSON.stringify({
         musicVolume: this.musicVolume,
         sfxVolume: this.sfxVolume
       }));
